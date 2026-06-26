@@ -13,6 +13,25 @@ const UPLOAD_DIR = process.env.VERCEL ? path.join('/tmp', 'uploads') : path.join
 
 const normalizeText = (value: unknown) => String(value ?? '').trim();
 
+const routeCache = new Map<string, { data: any, timestamp: number }>();
+const CACHE_TTL = 60 * 1000; // 1 minute
+
+const withCache = async (key: string, res: any, fetcher: () => Promise<any>) => {
+  const cached = routeCache.get(key);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
+    return res.json(cached.data);
+  }
+  try {
+    const data = await fetcher();
+    routeCache.set(key, { data, timestamp: Date.now() });
+    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
+    res.json(data);
+  } catch (error: any) {
+    res.status(500).json({ error: 'Internal Server Error', details: error.message });
+  }
+};
+
 const slugifyUploadName = (value: unknown) =>
   normalizeText(value)
     .toLowerCase()
@@ -227,43 +246,53 @@ router.get('/debug', (req, res) => {
 });
 
 router.get('/homepage-data', async (req, res) => {
-  await withDb(req, res, async (db) => {
-    try {
-      const [
-        sections,
-        services,
-        portfolios,
-        subsidiaries,
-        clients,
-        collectionsPayload
-      ] = await Promise.all([
-        db.execute('SELECT * FROM homepage_sections ORDER BY display_order ASC, id ASC').then(([rows]) => rows),
-        db.execute('SELECT title, slug, description FROM services ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
-        db.execute('SELECT title, slug, description, image, client_name, website_url FROM portfolios ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
-        db.execute('SELECT id, name, description, website_url, logo FROM subsidiaries ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
-        db.execute('SELECT id, name, logo, website_url, testimonial FROM clients ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
-        db.execute('SELECT id, name, slug, section_title, section_description, item_label_singular, item_label_plural, is_enabled FROM content_collections WHERE is_enabled = 1').then(async ([colls]) => {
-          const payload = [];
-          for (const coll of colls as any[]) {
-            const [items] = await db.execute('SELECT * FROM content_collection_items WHERE collection_id = ? AND is_enabled = 1 ORDER BY display_order ASC, id ASC', [coll.id]);
-            payload.push({ collection: coll, items });
-          }
-          return payload;
-        })
-      ]);
+  await withCache('/homepage-data', res, async () => {
+    return new Promise((resolve, reject) => {
+      const mockReq = req;
+      const mockRes = {
+        status: (code: number) => ({ json: (data: any) => reject(data) }),
+        json: (data: any) => reject(data),
+      };
+      withDb(mockReq, mockRes, async (db) => {
+        try {
+          const [
+            sections,
+            services,
+            portfolios,
+            subsidiaries,
+            clients,
+            collectionsPayload
+          ] = await Promise.all([
+            db.execute('SELECT * FROM homepage_sections ORDER BY display_order ASC, id ASC').then(([rows]) => rows),
+            db.execute('SELECT * FROM services ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
+            db.execute('SELECT title, slug, description, image, client_name, website_url FROM portfolios ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
+            db.execute('SELECT id, name, description, website_url, logo FROM subsidiaries ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
+            db.execute('SELECT id, name, logo, website_url, testimonial FROM clients ORDER BY created_at DESC LIMIT 25').then(([rows]) => rows),
+            db.execute('SELECT id, name, slug, section_title, section_description, item_label_singular, item_label_plural, is_enabled FROM content_collections WHERE is_enabled = 1').then(async ([colls]) => {
+              const payload = await Promise.all((colls as any[]).map(async (coll) => {
+                const [items] = await db.execute('SELECT * FROM content_collection_items WHERE collection_id = ? AND is_enabled = 1 ORDER BY display_order ASC, id ASC', [coll.id]);
+                return { collection: coll, items };
+              }));
+              return payload;
+            })
+          ]);
 
-      res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate');
-      res.json({
-        sections,
-        services,
-        portfolios,
-        subsidiaries,
-        clients,
-        collections: collectionsPayload
+          resolve({
+            sections: sections.map((s: any) => ({
+              ...s,
+              is_enabled: s.is_enabled === 1 || s.is_enabled === true || s.is_enabled === '1'
+            })),
+            services,
+            portfolios,
+            subsidiaries,
+            clients,
+            collections: collectionsPayload
+          });
+        } catch (error) {
+          reject(error);
+        }
       });
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to aggregate homepage data', details: error.message });
-    }
+    });
   });
 });
 
@@ -490,13 +519,19 @@ router.get('/careers', async (req, res) => {
 
 // Get all site settings
 router.get('/settings', async (req, res) => {
-  await withDb(req, res, async (db) => {
-    const [rows]: any = await db.execute('SELECT `key`, `value`, `category` FROM site_settings');
-    const settings: any = {};
-    rows.forEach((row: any) => {
-      settings[row.key] = row.value;
+  await withCache('/settings', res, async () => {
+    return new Promise((resolve, reject) => {
+      withDb(req, { status: () => ({ json: reject }), json: reject }, async (db) => {
+        try {
+          const [rows]: any = await db.execute('SELECT `key`, `value`, `category` FROM site_settings');
+          const settings: any = {};
+          rows.forEach((row: any) => {
+            settings[row.key] = row.value;
+          });
+          resolve(settings);
+        } catch (e) { reject(e); }
+      });
     });
-    res.json(settings);
   });
 });
 
@@ -563,15 +598,29 @@ router.get('/collections/homepage', async (req, res) => {
 
 // Get enabled navigation items
 router.get('/navigation', async (req, res) => {
-  await withDb(req, res, async (db) => {
-    res.json(await getNavigationRows(db));
+  await withCache('/navigation', res, async () => {
+    return new Promise((resolve, reject) => {
+      withDb(req, { status: () => ({ json: reject }), json: reject }, async (db) => {
+        try {
+          const rows = await getNavigationRows(db);
+          resolve(rows);
+        } catch (e) { reject(e); }
+      });
+    });
   });
 });
 
 // Get footer link options
 router.get('/footer-links', async (req, res) => {
-  await withDb(req, res, async (db) => {
-    res.json(await getFooterLinkRows(db));
+  await withCache('/footer-links', res, async () => {
+    return new Promise((resolve, reject) => {
+      withDb(req, { status: () => ({ json: reject }), json: reject }, async (db) => {
+        try {
+          const rows = await getFooterLinkRows(db);
+          resolve(rows);
+        } catch (e) { reject(e); }
+      });
+    });
   });
 });
 
@@ -612,58 +661,61 @@ router.post('/admin/upload', authenticateToken, upload.single('image'), async (r
   }
 
   try {
-    const fileBuffer = fs.readFileSync(req.file.path);
-    const base64Image = fileBuffer.toString('base64');
-    
-    const formData = new URLSearchParams();
-    formData.append('key', '6d207e02198a847aa98d0a2a901485a5');
-    formData.append('action', 'upload');
-    formData.append('source', base64Image);
-    formData.append('format', 'json');
-    
-    const response = await fetch('https://freeimage.host/api/1/upload', {
-      method: 'POST',
-      body: formData,
-    });
-    
-    const data = await response.json();
-    
-    if (data && data.image && data.image.url) {
-      try { fs.unlinkSync(req.file.path); } catch (e) {}
-      return res.json({ url: data.image.url });
-    } else {
-      throw new Error(data.error?.message || 'Failed to upload to external host');
+    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+      throw new Error('Cloudinary credentials are not configured in .env');
     }
-  } catch (error) {
+
+    const cloudinary = require('cloudinary').v2;
+    cloudinary.config({ 
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
+      api_key: process.env.CLOUDINARY_API_KEY, 
+      api_secret: process.env.CLOUDINARY_API_SECRET 
+    });
+
+    const result = await cloudinary.uploader.upload(req.file.path, {
+      folder: 'kansan_group',
+      use_filename: true,
+      unique_filename: true
+    });
+
+    try { fs.unlinkSync(req.file.path); } catch (e) {}
+    return res.json({ url: result.secure_url });
+  } catch (error: any) {
     console.error('Image upload error:', error);
-    // Fallback to local upload
-    const imageUrl = `/uploads/${req.file.filename}`;
-    res.json({ url: imageUrl });
+    try { fs.unlinkSync(req.file.path); } catch (e) {}
+    res.status(500).json({ error: error.message || 'Failed to upload to Cloudinary' });
   }
 });
 
 router.get('/admin/upload-library', authenticateToken, async (req, res) => {
   try {
-    if (!fs.existsSync(UPLOAD_DIR)) {
+    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
       return res.json([]);
     }
 
-    const files = fs
-      .readdirSync(UPLOAD_DIR, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => {
-        const fullPath = path.join(UPLOAD_DIR, entry.name);
-        return {
-          name: entry.name,
-          url: `/uploads/${entry.name}`,
-          modified: fs.statSync(fullPath).mtimeMs,
-        };
-      })
-      .sort((a, b) => b.modified - a.modified);
+    const cloudinary = require('cloudinary').v2;
+    cloudinary.config({ 
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
+      api_key: process.env.CLOUDINARY_API_KEY, 
+      api_secret: process.env.CLOUDINARY_API_SECRET 
+    });
+
+    // Note: the resources API returns up to 10 by default, let's fetch more
+    const result = await cloudinary.api.resources({ 
+      type: 'upload', 
+      prefix: 'kansan_group/',
+      max_results: 100 
+    });
+    
+    const files = result.resources.map((resource: any) => ({
+      name: resource.public_id.split('/').pop(),
+      url: resource.secure_url,
+      modified: new Date(resource.created_at).getTime(),
+    })).sort((a: any, b: any) => b.modified - a.modified);
 
     res.json(files);
   } catch (error: any) {
-    res.status(500).json({ error: 'Failed to load upload library', details: error.message });
+    res.status(500).json({ error: 'Failed to load upload library from Cloudinary', details: error.message });
   }
 });
 
@@ -726,22 +778,22 @@ createCrudRoutes('pages');
 
 // Create Service
 router.post('/admin/services', authenticateToken, async (req, res) => {
-  const { title, slug, description, icon, image } = req.body;
+  const { title, slug, description, icon, image, price_type, price_amount, price_currency } = req.body;
   await withDb(req, res, async (db) => {
     await db.execute(
-      'INSERT INTO services (title, slug, description, icon, image) VALUES (?, ?, ?, ?, ?)',
-      [title, slug, description, icon || '', image || '']
+      'INSERT INTO services (title, slug, description, icon, image, price_type, price_amount, price_currency) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [title, slug, description, icon || '', image || '', price_type || 'Contact Us', price_amount || '', price_currency || 'INR']
     );
     res.status(201).json({ success: true });
   });
 });
 
 router.put('/admin/services/:id', authenticateToken, async (req, res) => {
-  const { title, slug, description, icon, image } = req.body;
+  const { title, slug, description, icon, image, price_type, price_amount, price_currency } = req.body;
   await withDb(req, res, async (db) => {
     await db.execute(
-      'UPDATE services SET title = ?, slug = ?, description = ?, icon = ?, image = ? WHERE id = ?',
-      [title, slug, description, icon || '', image || '', req.params.id]
+      'UPDATE services SET title = ?, slug = ?, description = ?, icon = ?, image = ?, price_type = ?, price_amount = ?, price_currency = ? WHERE id = ?',
+      [title, slug, description, icon || '', image || '', price_type || 'Contact Us', price_amount || '', price_currency || 'INR', req.params.id]
     );
     res.json({ success: true });
   });
@@ -1165,6 +1217,7 @@ router.post('/admin/settings', authenticateToken, async (req, res) => {
         [item.key, item.value, item.value]
       );
     }
+    routeCache.clear();
     res.json({ success: true });
   });
 });
@@ -1200,6 +1253,7 @@ router.post('/admin/homepage-sections', authenticateToken, async (req, res) => {
     }
 
     await deleteMissingRows(db, 'homepage_sections', keptIds);
+    routeCache.clear();
     res.json({ success: true });
   });
 });

@@ -13,12 +13,12 @@ export function AdminServices() {
   const { message, showSuccess, showError } = useActionMessage();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({ title: '', slug: '', description: '', icon: '', image: '' });
+  const [formData, setFormData] = useState({ title: '', slug: '', description: '', icon: '', image: '', price_type: 'Contact Us', price_amount: '', price_currency: 'INR' });
 
   const resetForm = () => {
     setIsAdding(false);
     setEditingId(null);
-    setFormData({ title: '', slug: '', description: '', icon: '', image: '' });
+    setFormData({ title: '', slug: '', description: '', icon: '', image: '', price_type: 'Contact Us', price_amount: '', price_currency: 'INR' });
   };
 
   useEffect(() => {
@@ -68,6 +68,9 @@ export function AdminServices() {
       description: service.description,
       icon: service.icon || '',
       image: service.image || '',
+      price_type: service.price_type || 'Contact Us',
+      price_amount: service.price_amount || '',
+      price_currency: service.price_currency || 'INR',
     });
   };
 
@@ -126,6 +129,7 @@ export function AdminServices() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
               <textarea
@@ -136,6 +140,44 @@ export function AdminServices() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
               ></textarea>
             </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price Type</label>
+                <select
+                  value={formData.price_type}
+                  onChange={(e) => setFormData({ ...formData, price_type: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="Contact Us">Contact Us</option>
+                  <option value="One-time">One-time</option>
+                  <option value="Monthly">Monthly</option>
+                  <option value="Yearly">Yearly</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Price Amount</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 4999"
+                  value={formData.price_amount}
+                  onChange={(e) => setFormData({ ...formData, price_amount: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
+                <input
+                  type="text"
+                  placeholder="e.g. INR or USD or ₹"
+                  value={formData.price_currency}
+                  onChange={(e) => setFormData({ ...formData, price_currency: e.target.value })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+            </div>
+
             <ImageUpload 
               value={formData.image} 
               onChange={(url) => setFormData({ ...formData, image: url })} 
@@ -161,7 +203,14 @@ export function AdminServices() {
           <tbody className="divide-y divide-gray-200">
             {services.map((service) => (
               <tr key={service.id} className="hover:bg-gray-50">
-                <td className="p-4 font-medium text-gray-900">{service.title}</td>
+                <td className="p-4 font-medium text-gray-900">
+                  {service.title}
+                  {service.price_type && service.price_type !== 'Contact Us' && (
+                    <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                      {service.price_currency} {service.price_amount} {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
+                    </span>
+                  )}
+                </td>
                 <td className="p-4 text-gray-500">{service.slug}</td>
                 <td className="p-4 text-right">
                   <button onClick={() => handleEdit(service)} className="text-blue-500 hover:text-blue-700 p-2">

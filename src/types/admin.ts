@@ -16,6 +16,9 @@ export interface Service {
   description: string;
   icon?: string;
   image?: string;
+  price_type?: string;
+  price_amount?: string;
+  price_currency?: string;
   created_at?: string;
 }
 

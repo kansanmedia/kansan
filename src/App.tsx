@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Public Pages
 import { Home } from './pages/Home';
@@ -81,42 +82,44 @@ export default function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <Router>
-        <ScrollToTop />
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
-          <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
-          <Route path="/services" element={<PublicLayout><Services /></PublicLayout>} />
-          <Route path="/portfolio" element={<PublicLayout><Portfolio /></PublicLayout>} />
-          <Route path="/clients" element={<PublicLayout><Clients /></PublicLayout>} />
-          <Route path="/subsidiaries" element={<PublicLayout><Subsidiaries /></PublicLayout>} />
-          <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
-          <Route path="/blog/:slug" element={<PublicLayout><BlogDetail /></PublicLayout>} />
-          <Route path="/career" element={<PublicLayout><Career /></PublicLayout>} />
-          <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
-          <Route path="/:slug" element={<PublicLayout><PageDetail /></PublicLayout>} />
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <ScrollToTop />
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
+            <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
+            <Route path="/services" element={<PublicLayout><Services /></PublicLayout>} />
+            <Route path="/portfolio" element={<PublicLayout><Portfolio /></PublicLayout>} />
+            <Route path="/clients" element={<PublicLayout><Clients /></PublicLayout>} />
+            <Route path="/subsidiaries" element={<PublicLayout><Subsidiaries /></PublicLayout>} />
+            <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
+            <Route path="/blog/:slug" element={<PublicLayout><BlogDetail /></PublicLayout>} />
+            <Route path="/career" element={<PublicLayout><Career /></PublicLayout>} />
+            <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+            <Route path="/:slug" element={<PublicLayout><PageDetail /></PublicLayout>} />
 
-          {/* Admin Routes */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="services" element={<AdminServices />} />
-            <Route path="portfolio" element={<AdminPortfolios />} />
-            <Route path="blogs" element={<AdminBlogs />} />
-            <Route path="pages" element={<AdminPages />} />
-            <Route path="collections" element={<AdminCollections />} />
-            <Route path="collections/:slug" element={<AdminCollectionItems />} />
-            <Route path="clients" element={<AdminClients />} />
-            <Route path="subsidiaries" element={<AdminSubsidiaries />} />
-            <Route path="careers" element={<AdminCareers />} />
-            <Route path="applications" element={<AdminJobApplications />} />
-            <Route path="contacts" element={<AdminContacts />} />
-            <Route path="settings" element={<AdminSettings />} />
-          </Route>
-        </Routes>
-      </Router>
-    </AuthProvider>
+            {/* Admin Routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Dashboard />} />
+              <Route path="services" element={<AdminServices />} />
+              <Route path="portfolio" element={<AdminPortfolios />} />
+              <Route path="blogs" element={<AdminBlogs />} />
+              <Route path="pages" element={<AdminPages />} />
+              <Route path="collections" element={<AdminCollections />} />
+              <Route path="collections/:slug" element={<AdminCollectionItems />} />
+              <Route path="clients" element={<AdminClients />} />
+              <Route path="subsidiaries" element={<AdminSubsidiaries />} />
+              <Route path="careers" element={<AdminCareers />} />
+              <Route path="applications" element={<AdminJobApplications />} />
+              <Route path="contacts" element={<AdminContacts />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

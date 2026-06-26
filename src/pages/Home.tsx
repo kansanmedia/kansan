@@ -108,48 +108,62 @@ export function Home() {
                 matchedCollection.items.length > 3 ? (
                   <AutoScrollContainer speed={55}>
                     {matchedCollection.items.map((item) => (
-                      <div key={item.id} className="premium-card w-[220px] flex-shrink-0 rounded-xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-shadow hover:shadow-md sm:w-[240px] md:w-72 md:p-6">
+                      <div key={item.id} className="premium-card w-[260px] flex-shrink-0 rounded-2xl bg-white text-left shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 sm:w-[280px] md:w-[320px] group flex flex-col overflow-hidden">
                         {item.image && (
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="mb-4 aspect-[16/10] w-full rounded-xl object-cover"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
+                          <div className="w-full h-64 overflow-hidden relative bg-slate-100 dark:bg-slate-800">
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                          </div>
                         )}
-                        <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{item.title}</h3>
-                        {item.subtitle && <p className="mb-2 text-sm font-medium text-blue-600">{item.subtitle}</p>}
-                        {item.description && <p className="mb-4 line-clamp-3 whitespace-normal text-sm text-gray-600 md:mb-6">{item.description}</p>}
-                        {item.link_url && (
-                          <a href={item.link_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 sm:text-base">
-                            Learn more <ArrowRight className="h-4 w-4" />
-                          </a>
-                        )}
+                        <div className="p-5 md:p-6 flex flex-col flex-grow relative z-10 bg-white dark:bg-slate-900/90">
+                          <h3 className="mb-1 text-xl font-bold text-gray-900 group-hover:text-blue-600 dark:text-white transition-colors">{item.title}</h3>
+                          {item.subtitle && <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-sky-400">{item.subtitle}</p>}
+                          {item.description && <p className="mb-6 line-clamp-3 text-sm text-gray-600 dark:text-slate-300 flex-grow">{item.description}</p>}
+                          {item.link_url && (
+                            <div className="mt-auto pt-4 border-t border-gray-100 dark:border-slate-800">
+                              <a href={item.link_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-sky-400 group-hover:gap-3 transition-all">
+                                Learn more <ArrowRight className="h-4 w-4" />
+                              </a>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </AutoScrollContainer>
                 ) : (
                   <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-8 text-left">
                     {matchedCollection.items.map((item) => (
-                      <div key={item.id} className="premium-card w-[220px] rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:w-[240px] md:w-72 md:p-6">
+                      <div key={item.id} className="premium-card w-[260px] rounded-2xl bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 sm:w-[280px] md:w-[320px] group flex flex-col overflow-hidden">
                         {item.image && (
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="mb-4 aspect-[16/10] w-full rounded-xl object-cover"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
+                          <div className="w-full h-64 overflow-hidden relative bg-slate-100 dark:bg-slate-800">
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                          </div>
                         )}
-                        <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{item.title}</h3>
-                        {item.subtitle && <p className="mb-2 text-sm font-medium text-blue-600">{item.subtitle}</p>}
-                        {item.description && <p className="mb-4 line-clamp-3 text-sm text-gray-600 md:mb-6">{item.description}</p>}
-                        {item.link_url && (
-                          <a href={item.link_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 sm:text-base">
-                            Learn more <ArrowRight className="h-4 w-4" />
-                          </a>
-                        )}
+                        <div className="p-5 md:p-6 flex flex-col flex-grow relative z-10 bg-white dark:bg-slate-900/90 text-left">
+                          <h3 className="mb-1 text-xl font-bold text-gray-900 group-hover:text-blue-600 dark:text-white transition-colors">{item.title}</h3>
+                          {item.subtitle && <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-600 dark:text-sky-400">{item.subtitle}</p>}
+                          {item.description && <p className="mb-6 line-clamp-3 text-sm text-gray-600 dark:text-slate-300 flex-grow">{item.description}</p>}
+                          {item.link_url && (
+                            <div className="mt-auto pt-4 border-t border-gray-100 dark:border-slate-800">
+                              <a href={item.link_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-sky-400 group-hover:gap-3 transition-all">
+                                Learn more <ArrowRight className="h-4 w-4" />
+                              </a>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -266,25 +280,81 @@ export function Home() {
                 services.length > 3 ? (
                   <AutoScrollContainer speed={60}>
                     {services.map((service: any) => (
-                      <div key={service.id} className="premium-card w-[220px] sm:w-[240px] md:w-72 bg-white p-4 sm:p-5 md:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex-shrink-0 text-left">
-                        <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{service.title}</h3>
-                        <p className="mb-4 line-clamp-3 whitespace-normal text-sm text-gray-600 sm:mb-5 md:mb-6">{service.description}</p>
-                        <Link to={`/services#${service.slug}`} className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 sm:text-base">
-                          Learn more <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      </div>
+                      <Link 
+                        key={service.id} 
+                        to={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
+                        className="w-[280px] sm:w-[320px] bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col group overflow-hidden flex-shrink-0"
+                      >
+                        {service.image && (
+                          <div className="w-full h-48 overflow-hidden bg-gray-100 relative">
+                            <img src={service.image} alt={service.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                          </div>
+                        )}
+                        
+                        <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
+                          <p className="text-gray-600 line-clamp-3 mb-6 flex-grow">{service.description}</p>
+                          
+                          <div className="mt-auto">
+                            {service.price_type && service.price_type !== 'Contact Us' && (
+                              <div className="mb-4 inline-flex items-center w-fit bg-blue-50 text-blue-700 text-sm font-bold px-3 py-1.5 rounded-lg border border-blue-100">
+                                {service.price_currency} {service.price_amount}
+                                <span className="font-normal ml-1">
+                                  {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
+                                </span>
+                              </div>
+                            )}
+                            
+                            <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-blue-600 font-medium group-hover:text-blue-700">
+                              <span className="flex items-center gap-2">Contact Us</span>
+                              <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
                     ))}
                   </AutoScrollContainer>
                 ) : (
                   <div className="flex flex-wrap justify-center gap-4 sm:gap-5 md:gap-8 text-left">
                     {services.length > 0 ? services.map((service: any) => (
-                      <div key={service.id} className="premium-card w-[220px] sm:w-[240px] md:w-72 bg-white p-4 sm:p-5 md:p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-                        <h3 className="mb-2 text-base font-bold text-gray-900 sm:text-lg">{service.title}</h3>
-                        <p className="mb-4 line-clamp-3 text-sm text-gray-600 sm:mb-5 md:mb-6">{service.description}</p>
-                        <Link to={`/services#${service.slug}`} className="flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700 sm:text-base">
-                          Learn more <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      </div>
+                      <Link 
+                        key={service.id} 
+                        to={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
+                        className="w-[280px] sm:w-[320px] bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col group overflow-hidden"
+                      >
+                        {service.image && (
+                          <div className="w-full h-48 overflow-hidden bg-gray-100 relative">
+                            <img src={service.image} alt={service.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                          </div>
+                        )}
+                        
+                        <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
+                          <p className="text-gray-600 line-clamp-3 mb-6 flex-grow">{service.description}</p>
+                          
+                          <div className="mt-auto">
+                            {service.price_type && service.price_type !== 'Contact Us' && (
+                              <div className="mb-4 inline-flex items-center w-fit bg-blue-50 text-blue-700 text-sm font-bold px-3 py-1.5 rounded-lg border border-blue-100">
+                                {service.price_currency} {service.price_amount}
+                                <span className="font-normal ml-1">
+                                  {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
+                                </span>
+                              </div>
+                            )}
+                            
+                            <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-blue-600 font-medium group-hover:text-blue-700">
+                              <span className="flex items-center gap-2">Contact Us</span>
+                              <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
                     )) : (
                       <div className="w-full text-center text-gray-500 py-12">
                         No services found. Add some from the admin panel.
@@ -534,7 +604,7 @@ export function Home() {
           Loading homepage...
         </div>
       ) : sections.length > 0 ? (
-        sections.map(section => renderSection(section))
+        sections.filter(section => section.is_enabled === true || section.is_enabled === 1 || section.is_enabled === '1' || section.is_enabled === 'true').map(section => renderSection(section))
       ) : (
         <div className="py-32 text-center text-gray-500">
           Homepage content is being configured. Please check back soon.

@@ -1,28 +1,45 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { useSettings } from '../hooks/useSettings';
 
 export function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const { settings, loading } = useSettings();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus('submitting');
-    try {
-      const res = await fetch('/api/contacts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-      if (res.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        setStatus('error');
-      }
-    } catch {
-      setStatus('error');
+  const hasSettingValue = (key: string) => Boolean(settings && Object.prototype.hasOwnProperty.call(settings, key));
+  const getSettingValue = (key: string, fallback: string) => {
+    if (!hasSettingValue(key)) {
+      return fallback;
     }
+    return settings![key];
+  };
+
+  const footerAddress = getSettingValue('footer_address', '123 Corporate Blvd, Suite 500\\nBusiness District, NY 10001\\nUnited States');
+  const footerPhone = getSettingValue('footer_phone', '+1 (555) 123-4567\\nMon-Fri, 9am-6pm EST');
+  const footerEmail = getSettingValue('footer_email', 'info@kansangroup.com\\nsupport@kansangroup.com');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Extract numbers from the phone string (taking the first line or first set of digits)
+    const phoneLines = footerPhone.split('\\n');
+    let phoneNumber = phoneLines[0].replace(/[^\\d+]/g, '');
+    
+    // Default to a fallback if none found
+    if (!phoneNumber) {
+      phoneNumber = '918002935124'; // Using the number seen in screenshot
+    }
+    
+    // Remove + for wa.me link
+    phoneNumber = phoneNumber.replace('+', '');
+
+    const messageText = `🚀 *New Inquiry via Website* 🚀\n\n👤 *Name:* ${formData.name}\n📧 *Email:* ${formData.email}\n📌 *Subject:* ${formData.subject}\n\n💬 *Message:*\n${formData.message}\n\n_Sent from Kansan Group Website_`;
+    
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageText)}`;
+    window.open(whatsappUrl, '_blank');
+    
+    setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
   return (
@@ -45,7 +62,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 text-lg">Headquarters</h3>
-                  <p className="text-gray-600 mt-1">123 Corporate Blvd, Suite 500<br/>Business District, NY 10001<br/>United States</p>
+                  <p className="text-gray-600 mt-1 whitespace-pre-line">{loading ? 'Loading...' : footerAddress}</p>
                 </div>
               </div>
               
@@ -55,7 +72,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 text-lg">Phone</h3>
-                  <p className="text-gray-600 mt-1">+1 (555) 123-4567<br/>Mon-Fri, 9am-6pm EST</p>
+                  <p className="text-gray-600 mt-1 whitespace-pre-line">{loading ? 'Loading...' : footerPhone}</p>
                 </div>
               </div>
 
@@ -65,7 +82,7 @@ export function Contact() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-900 text-lg">Email</h3>
-                  <p className="text-gray-600 mt-1">info@kansangroup.com<br/>support@kansangroup.com</p>
+                  <p className="text-gray-600 mt-1 whitespace-pre-line">{loading ? 'Loading...' : footerEmail}</p>
                 </div>
               </div>
             </div>
