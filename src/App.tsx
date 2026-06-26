@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { AdSenseSetup } from './components/AdSenseSetup';
 
 // Public Pages
 import { Home } from './pages/Home';
@@ -84,6 +85,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
+        <AdSenseSetup />
         <Router>
           <ScrollToTop />
           <Routes>

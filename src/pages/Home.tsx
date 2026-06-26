@@ -105,7 +105,7 @@ export function Home() {
               collectionsLoading ? (
                 <div className="py-12 text-center text-gray-500">Loading section...</div>
               ) : matchedCollection && matchedCollection.items.length > 0 ? (
-                matchedCollection.items.length > 3 ? (
+                matchedCollection.items.length > 0 ? (
                   <AutoScrollContainer speed={55}>
                     {matchedCollection.items.map((item) => (
                       <div key={item.id} className="premium-card w-[260px] flex-shrink-0 rounded-2xl bg-white text-left shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 sm:w-[280px] md:w-[320px] group flex flex-col overflow-hidden">
@@ -277,7 +277,7 @@ export function Home() {
               ) : servicesLoading ? (
                 <div className="py-12 text-center text-gray-500">Loading services...</div>
               ) : (
-                services.length > 3 ? (
+                services.length > 0 ? (
                   <AutoScrollContainer speed={60}>
                     {services.map((service: any) => (
                       <Link 
@@ -376,7 +376,7 @@ export function Home() {
               {!dbError && (
                 portfoliosLoading ? (
                   <div className="py-12 text-center text-gray-500">Loading portfolio...</div>
-                ) : portfolios.length > 3 ? (
+                ) : portfolios.length > 0 ? (
                   <AutoScrollContainer speed={80}>
                     {portfolios.map((portfolio: any) => (
                       <div key={portfolio.id} className="w-72 flex-shrink-0 text-left">
@@ -449,7 +449,7 @@ export function Home() {
               {!dbError && (
                 subsidiariesLoading ? (
                   <div className="py-12 text-center text-gray-500">Loading subsidiaries...</div>
-                ) : subsidiaries.length > 3 ? (
+                ) : subsidiaries.length > 0 ? (
                   <AutoScrollContainer speed={70}>
                     {subsidiaries.map((sub: any) => (
                       <div key={sub.id} className="w-72 flex-shrink-0 text-left">
@@ -514,7 +514,7 @@ export function Home() {
               {!dbError && (
                 clientsLoading ? (
                   <div className="py-12 text-center text-gray-500">Loading clients...</div>
-                ) : clients.length > 3 ? (
+                ) : clients.length > 0 ? (
                   <AutoScrollContainer speed={50}>
                     {clients.map((client: any) => (
                       <div key={client.id} className="w-72 flex-shrink-0 text-left">

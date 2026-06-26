@@ -13,10 +13,13 @@ export function AutoScrollContainer({
   pauseOnHover = true 
 }: AutoScrollContainerProps) {
   return (
-    <div className="overflow-hidden relative w-full">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-slate-950 via-slate-950/90 to-transparent sm:w-12 md:w-20" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-slate-950 via-slate-950/90 to-transparent sm:w-12 md:w-20" />
-      
+    <div 
+      className="overflow-hidden relative w-full"
+      style={{
+        maskImage: 'linear-gradient(to right, transparent, black 5%, black 95%, transparent)',
+        WebkitMaskImage: 'linear-gradient(to right, transparent, black 5%, black 95%, transparent)'
+      }}
+    >
       <motion.div
         className="flex gap-2 py-2 sm:gap-4 sm:py-3 md:gap-8 md:py-4"
         animate={{

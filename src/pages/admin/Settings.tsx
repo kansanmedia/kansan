@@ -11,7 +11,8 @@ import {
   ArrowDown, 
   Plus, 
   Trash2,
-  Monitor
+  Monitor,
+  Code
 } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { adminJson } from '../../lib/api';
@@ -358,7 +359,8 @@ export function AdminSettings() {
 
   const tabs = [
     { id: 'branding', name: 'Site Branding', icon: BadgeInfo },
-    { id: 'seo', name: 'SEO Metadata', icon: Globe },
+    { id: 'seo', name: 'SEO & Metadata', icon: Globe },
+    { id: 'adsense', name: 'AdSense & Ads', icon: Code },
     { id: 'footer', name: 'Footer Content', icon: Menu },
     { id: 'hero', name: 'Homepage Hero', icon: Monitor },
     { id: 'stats', name: 'Homepage Stats', icon: Layout },
@@ -454,6 +456,54 @@ export function AdminSettings() {
                       onChange={(e) => updateSetting('footer_copyright', e.target.value)}
                       className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                     />
+                  </div>
+                </div>
+              </div>
+              <div className="pt-6 border-t flex justify-end">
+                <button
+                  onClick={handleSaveSettings}
+                  disabled={saving}
+                  className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Save className="h-4 w-4" />
+                  {saving ? 'Saving...' : 'Save Settings' }
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'adsense' && (
+            <div className="space-y-8">
+              <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
+                <h4 className="font-semibold text-blue-900 mb-2">AdSense Verification Setup</h4>
+                <p className="text-blue-800 text-sm">
+                  Add your AdSense Publisher ID here to automatically inject the verification script into the header.
+                  To ensure no ads show on this main website (only on subdomains), make sure to turn <strong>OFF Auto ads</strong> for this domain in your Google AdSense dashboard.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">AdSense Publisher ID</label>
+                    <input 
+                      type="text" 
+                      value={getSettingValue('adsense_client_id', '')}
+                      onChange={(e) => updateSetting('adsense_client_id', e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                      placeholder="e.g. pub-1234567890123456"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Leave blank to disable AdSense integration.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">ads.txt Content</label>
+                    <textarea 
+                      rows={6}
+                      value={getSettingValue('adsense_ads_txt', '')}
+                      onChange={(e) => updateSetting('adsense_ads_txt', e.target.value)}
+                      className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none font-mono text-sm"
+                      placeholder="google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">This will be served at /ads.txt for Google verification.</p>
                   </div>
                 </div>
               </div>
