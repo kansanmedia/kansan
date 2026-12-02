@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
@@ -9,8 +8,8 @@ export function Services() {
 
   useEffect(() => {
     fetch('/api/services')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         setServices(data);
         setLoading(false);
       })
@@ -18,52 +17,66 @@ export function Services() {
   }, []);
 
   return (
-    <div className="py-20 bg-gray-50 min-h-screen">
-      <div className="max-w-[80%] mx-auto px-4">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Our Services</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+    <div className="min-h-screen bg-slate-50 py-16 dark:bg-[#090d16] sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-14 text-center">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+            Capabilities
+          </p>
+          <h1 className="font-display mb-4 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+            Our Services
+          </h1>
+          <p className="mx-auto max-w-2xl text-base text-slate-600 dark:text-slate-400 sm:text-lg">
             Comprehensive solutions tailored to meet the complex needs of modern enterprises.
           </p>
         </div>
 
         {loading ? (
-          <div className="text-center py-12">Loading services...</div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="corporate-surface h-80 animate-pulse rounded-xl" />
+            ))}
+          </div>
         ) : services.length > 0 ? (
-          <div className="flex flex-wrap justify-center gap-8 text-left">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service: any) => (
-              <Link 
-                key={service.id} 
+              <Link
+                key={service.id}
                 to={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
-                id={service.slug} 
-                className="w-[320px] bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col group overflow-hidden"
+                id={service.slug}
+                className="corporate-card group flex flex-col overflow-hidden rounded-xl text-left"
               >
                 {service.image && (
-                  <div className="w-full h-48 overflow-hidden bg-gray-100 relative">
-                    <img src={service.image} alt={service.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="relative h-48 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   </div>
                 )}
-                
-                <div className="p-6 flex flex-col flex-grow">
-                  <h3 className="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
-                  <p className="text-gray-600 line-clamp-3 mb-6 flex-grow">{service.description}</p>
-                  
+
+                <div className="flex flex-grow flex-col p-6">
+                  <h3 className="font-display mb-2 text-xl font-bold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                    {service.title}
+                  </h3>
+                  <p className="mb-6 line-clamp-3 flex-grow text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {service.description}
+                  </p>
+
                   <div className="mt-auto">
                     {service.price_type && service.price_type !== 'Contact Us' && (
-                      <div className="mb-4 inline-flex items-center w-fit bg-blue-50 text-blue-700 text-sm font-bold px-3 py-1.5 rounded-lg border border-blue-100">
+                      <div className="mb-4 inline-flex w-fit items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
                         {service.price_currency} {service.price_amount}
-                        <span className="font-normal ml-1">
+                        <span className="ml-1 font-normal opacity-80">
                           {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
                         </span>
                       </div>
                     )}
-                    
-                    <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-blue-600 font-medium group-hover:text-blue-700">
-                      <span className="flex items-center gap-2">Contact Us</span>
-                      <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                      </div>
+
+                    <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-blue-600 dark:border-slate-800 dark:text-blue-400">
+                      <span>Contact Us</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
                 </div>
@@ -71,7 +84,7 @@ export function Services() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm border border-gray-100">
+          <div className="corporate-surface rounded-xl py-16 text-center text-sm text-slate-500 dark:text-slate-400">
             No services currently available. Please check back later.
           </div>
         )}

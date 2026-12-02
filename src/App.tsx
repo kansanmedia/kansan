@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
@@ -70,25 +71,14 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  useEffect(() => {
-    document.documentElement.classList.add('dark');
-    document.documentElement.style.colorScheme = 'dark';
-    document.body.classList.add('bg-slate-950', 'text-slate-100');
-
-    return () => {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.style.colorScheme = '';
-      document.body.classList.remove('bg-slate-950', 'text-slate-100');
-    };
-  }, []);
-
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <AdSenseSetup />
-        <Router>
-          <ScrollToTop />
-          <Routes>
+      <ThemeProvider>
+        <AuthProvider>
+          <AdSenseSetup />
+          <Router>
+            <ScrollToTop />
+            <Routes>
             {/* Public Routes */}
             <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
             <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
@@ -121,7 +111,8 @@ export default function App() {
             </Route>
           </Routes>
         </Router>
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

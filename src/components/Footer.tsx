@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Building2, Mail, Phone, MapPin } from 'lucide-react';
+import { Building2, Mail, Phone, MapPin, ArrowUpRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
@@ -68,12 +68,11 @@ export function Footer() {
             { label: 'Portfolio', url: '/portfolio', is_enabled: true, display_order: 3 },
             { label: 'Contact', url: '/contact', is_enabled: true, display_order: 4 },
           ];
-    const resolved = configuredQuickLinkUrls
+    return configuredQuickLinkUrls
       .map((url) => sourceItems.find((item) => item.url === url))
       .filter((item): item is NavigationItem => Boolean(item));
-
-    return resolved;
   })();
+
   const quickLinksTitle = getSettingValue('footer_quick_links_title', 'Quick Links');
   const subsidiariesTitle = getSettingValue('footer_subsidiaries_title', 'Subsidiaries');
   const contactTitle = getSettingValue('footer_contact_title', 'Contact Us');
@@ -86,42 +85,50 @@ export function Footer() {
   const showLogo = Boolean(logoUrl) && !logoLoadFailed;
   const phoneHref = `tel:${footerPhone.replace(/[^\d+]/g, '')}`;
   const emailHref = `mailto:${footerEmail}`;
-  
+
   return (
-    <footer className="premium-divider relative pt-16 pb-10 text-white">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-blue-400/70 to-transparent" />
-      <div className="max-w-[80%] mx-auto px-4">
-        <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-10 md:grid-cols-4 mb-8">
-          <div className="md:pr-4">
-            <div className="flex items-center gap-2 mb-4">
+    <footer className="border-t border-slate-200 bg-white text-slate-600 dark:border-slate-800/80 dark:bg-[#090d16] dark:text-slate-400">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 border-b border-slate-200 pb-12 dark:border-slate-800/80 md:grid-cols-2 lg:grid-cols-4">
+          <div className="lg:pr-6">
+            <div className="mb-4 flex items-center gap-2.5">
               {showLogo ? (
                 <img
                   src={logoUrl}
                   alt={siteTitle}
-                  className="h-10 w-auto object-contain"
+                  className="h-9 w-auto object-contain"
                   onError={() => setLogoLoadFailed(true)}
                 />
               ) : settingsLoading ? (
-                <div className="h-10 w-28 rounded-md bg-white/5 animate-pulse" />
+                <div className="h-9 w-28 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
               ) : (
                 <>
-                  <Building2 className="h-8 w-8 text-blue-400" />
-                  <span className="text-shine font-bold text-xl">{siteTitle}</span>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+                    <Building2 className="h-5 w-5" />
+                  </div>
+                  <span className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    {siteTitle}
+                  </span>
                 </>
               )}
             </div>
-            <p className="text-gray-400 text-sm leading-7">
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {footerDescription}
             </p>
           </div>
-          
+
           <div>
-            <h3 className="mb-4 border-b border-white/10 pb-3 font-semibold text-lg text-slate-100">{quickLinksTitle}</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+              {quickLinksTitle}
+            </h3>
+            <ul className="space-y-2.5 text-sm">
               {footerQuickLinks.length > 0 ? (
                 footerQuickLinks.map((item) => (
                   <li key={item.label}>
-                    <Link to={item.url} className="inline-flex items-center gap-2 transition-colors hover:text-blue-300">
+                    <Link
+                      to={item.url}
+                      className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                    >
                       {item.label}
                     </Link>
                   </li>
@@ -133,47 +140,64 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 border-b border-white/10 pb-3 font-semibold text-lg text-slate-100">{subsidiariesTitle}</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
-              {subsidiaries.length > 0 ? subsidiaries.map((item) => (
-                <li key={item.id}>
-                  {item.website_url ? (
-                    <a
-                      href={item.website_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 transition-colors hover:text-blue-300"
-                    >
-                      {item.name}
-                    </a>
-                  ) : (
-                    <Link to="/subsidiaries" className="inline-flex items-center gap-2 transition-colors hover:text-blue-300">
-                      {item.name}
-                    </Link>
-                  )}
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+              {subsidiariesTitle}
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {subsidiaries.length > 0 ? (
+                subsidiaries.map((item) => (
+                  <li key={item.id}>
+                    {item.website_url ? (
+                      <a
+                        href={item.website_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                      >
+                        {item.name}
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                      </a>
+                    ) : (
+                      <Link
+                        to="/subsidiaries"
+                        className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                      >
+                        {item.name}
+                      </Link>
+                    )}
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <Link
+                    to="/subsidiaries"
+                    className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                  >
+                    View Subsidiaries
+                  </Link>
                 </li>
-              )) : (
-                <li><Link to="/subsidiaries" className="inline-flex items-center gap-2 transition-colors hover:text-blue-300">View Subsidiaries</Link></li>
               )}
             </ul>
           </div>
 
           <div>
-            <h3 className="mb-4 border-b border-white/10 pb-3 font-semibold text-lg text-slate-100">{contactTitle}</h3>
-            <ul className="space-y-3 text-sm text-gray-400">
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+              {contactTitle}
+            </h3>
+            <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-blue-400 shrink-0" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                 <span className="whitespace-pre-line">{footerAddress}</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="h-5 w-5 text-blue-400 shrink-0" />
-                <a href={phoneHref} className="transition-colors hover:text-blue-300">
+                <Phone className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <a href={phoneHref} className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
                   {footerPhone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="h-5 w-5 text-blue-400 shrink-0" />
-                <a href={emailHref} className="transition-colors hover:text-blue-300">
+                <Mail className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <a href={emailHref} className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
                   {footerEmail}
                 </a>
               </li>
@@ -181,13 +205,16 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 pt-2 md:flex-row">
-          <p className="text-sm text-gray-400">
+        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs sm:flex-row">
+          <p className="text-slate-500 dark:text-slate-500">
             {getSettingValue('footer_copyright', `© ${new Date().getFullYear()} Kansan Group. All rights reserved.`)}
           </p>
-          <div className="flex gap-4 text-sm text-gray-400">
-            <Link to="/admin/login" className="transition-colors hover:text-blue-300">{footerAdminLabel}</Link>
-          </div>
+          <Link
+            to="/admin/login"
+            className="font-medium text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+          >
+            {footerAdminLabel}
+          </Link>
         </div>
       </div>
     </footer>

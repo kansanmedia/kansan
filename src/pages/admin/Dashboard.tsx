@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/src/context/AuthContext';
-import { Briefcase, FileText, ImageIcon, Mail } from 'lucide-react';
+import { Briefcase, FileText, ImageIcon, Mail, ArrowRight } from 'lucide-react';
 import { adminJson } from '../../lib/api';
 import type { DashboardStats } from '../../types/admin';
 
@@ -9,64 +10,83 @@ export function Dashboard() {
     services: 0,
     portfolios: 0,
     blogs: 0,
-    unreadContacts: 0
+    unreadContacts: 0,
   });
   const [error, setError] = useState('');
   const { token } = useAuth();
 
   useEffect(() => {
-    adminJson<DashboardStats>('/api/admin/stats', {
-      headers: { Authorization: `Bearer ${token}` }
-    }, 'Failed to fetch stats')
+    adminJson<DashboardStats>(
+      '/api/admin/stats',
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+      'Failed to fetch stats'
+    )
       .then(setStats)
-      .catch(error => setError(error instanceof Error ? error.message : 'Failed to fetch stats'));
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to fetch stats'));
   }, [token]);
 
   const statCards = [
-    { name: 'Total Services', value: stats.services, icon: Briefcase, color: 'bg-blue-500' },
-    { name: 'Portfolio Items', value: stats.portfolios, icon: ImageIcon, color: 'bg-purple-500' },
-    { name: 'Published Blogs', value: stats.blogs, icon: FileText, color: 'bg-green-500' },
-    { name: 'Total Contacts', value: stats.unreadContacts, icon: Mail, color: 'bg-red-500' },
+    { name: 'Total Services', value: stats.services, icon: Briefcase, path: '/admin/services' },
+    { name: 'Portfolio Items', value: stats.portfolios, icon: ImageIcon, path: '/admin/portfolio' },
+    { name: 'Published Blogs', value: stats.blogs, icon: FileText, path: '/admin/blogs' },
+    { name: 'Total Contacts', value: stats.unreadContacts, icon: Mail, path: '/admin/contacts' },
+  ];
+
+  const quickActions = [
+    { label: 'Manage Blog Posts', path: '/admin/blogs' },
+    { label: 'Manage Portfolio', path: '/admin/portfolio' },
+    { label: 'View Job Applications', path: '/admin/applications' },
   ];
 
   return (
-    <div>
+    <div className="space-y-8">
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md mb-6">
-          {error === 'Database not configured' 
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+          {error === 'Database not configured'
             ? 'Database is not configured. Please set valid MySQL credentials in your environment settings.'
             : error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
-          <div key={stat.name} className="bg-white rounded-lg shadow-sm p-6 border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500 truncate">{stat.name}</p>
-                <p className="mt-1 text-3xl font-semibold text-gray-900">{stat.value}</p>
-              </div>
-              <div className={`${stat.color} p-3 rounded-lg`}>
-                <stat.icon className="h-6 w-6 text-white" />
-              </div>
+          <Link
+            key={stat.name}
+            to={stat.path}
+            className="corporate-card flex items-center justify-between rounded-xl p-6"
+          >
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {stat.name}
+              </p>
+              <p className="font-display mt-2 text-3xl font-bold text-slate-900 dark:text-white">
+                {stat.value}
+              </p>
             </div>
-          </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+              <stat.icon className="h-5 w-5" />
+            </div>
+          </Link>
         ))}
       </div>
 
-      <div className="mt-8 bg-white rounded-lg shadow-sm border border-gray-100 p-6">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <button className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-            Add New Blog Post
-          </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-            Add Portfolio Item
-          </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-            View Job Applications
-          </button>
+      <div className="corporate-surface rounded-xl p-6">
+        <h3 className="font-display mb-4 text-base font-bold text-slate-900 dark:text-white">
+          Quick Actions
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {quickActions.map((action) => (
+            <Link
+              key={action.path}
+              to={action.path}
+              className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-white hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+            >
+              <span>{action.label}</span>
+              <ArrowRight className="h-4 w-4 opacity-60" />
+            </Link>
+          ))}
         </div>
       </div>
     </div>

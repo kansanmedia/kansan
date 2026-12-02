@@ -27,18 +27,26 @@ export function PageDetail() {
   }, [slug]);
 
   if (loading) {
-    return <div className="flex min-h-[60vh] items-center justify-center bg-slate-950 text-slate-400">Loading page...</div>;
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-[#090d16] dark:text-slate-400">
+        Loading page...
+      </div>
+    );
   }
 
   if (error || !page) {
     return (
-      <div className="min-h-[60vh] bg-slate-950 px-4 py-24">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-slate-700/70 bg-[linear-gradient(180deg,rgba(15,23,42,0.98),rgba(15,23,42,0.92))] p-10 text-center shadow-[0_24px_80px_rgba(2,6,23,0.45)]">
-          <h1 className="text-3xl font-bold text-slate-50">Page not available</h1>
-          <p className="mt-4 text-slate-400">{error || 'This page could not be loaded.'}</p>
+      <div className="min-h-[60vh] bg-slate-50 px-4 py-24 dark:bg-[#090d16]">
+        <div className="corporate-surface mx-auto max-w-2xl rounded-2xl p-10 text-center">
+          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+            Page not available
+          </h1>
+          <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+            {error || 'This page could not be loaded.'}
+          </p>
           <Link
             to="/"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Home
@@ -49,22 +57,22 @@ export function PageDetail() {
   }
 
   return (
-    <div className="bg-[radial-gradient(circle_at_top,rgba(30,41,59,0.8),transparent_28%),linear-gradient(180deg,#020617_0%,#0f172a_40%,#111827_100%)] py-10 md:py-16">
-      <div className="mx-auto max-w-5xl px-4">
+    <div className="min-h-screen bg-slate-50 py-10 dark:bg-[#090d16] md:py-16">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Link
           to="/"
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/90 px-4 py-2 text-sm font-medium text-slate-200 backdrop-blur transition-colors hover:border-sky-400/40 hover:text-sky-300"
+          className="mb-8 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to home
         </Link>
 
-        <div className="overflow-hidden rounded-[32px] border border-slate-700/70 bg-[linear-gradient(180deg,rgba(17,24,39,0.98),rgba(15,23,42,0.98))] shadow-[0_28px_90px_rgba(2,6,23,0.5)]">
+        <div className="corporate-surface overflow-hidden rounded-2xl">
           {page.image && (
             <img
               src={page.image}
               alt={page.title}
-              className="h-[260px] w-full object-cover md:h-[420px]"
+              className="h-[260px] w-full object-cover md:h-[400px]"
               loading="lazy"
               referrerPolicy="no-referrer"
             />
@@ -72,20 +80,24 @@ export function PageDetail() {
 
           <div className="px-6 py-10 md:px-12 md:py-14">
             <div className="max-w-4xl">
-              <h1 className="text-4xl font-black tracking-tight text-slate-50 md:text-6xl">{page.title}</h1>
-              <p className="mt-5 text-lg leading-8 text-slate-400 md:text-xl">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl md:text-5xl">
+                {page.title}
+              </h1>
+              <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
                 {page.meta_description || page.excerpt || 'Explore more from Kansan Group.'}
               </p>
             </div>
 
             <div className="mt-10 flex items-center gap-4">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-sky-400/70 to-amber-300/50" />
-              <span className="text-xs font-semibold uppercase tracking-[0.28em] text-sky-300">Page Content</span>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent via-sky-400/70 to-amber-300/50" />
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+                Page Content
+              </span>
+              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
             </div>
 
             <article
-              className="blog-prose mt-10 text-[17px] leading-8 text-slate-200"
+              className="blog-prose mt-8 text-base leading-relaxed sm:text-[17px]"
               dangerouslySetInnerHTML={{ __html: page.content || '<p>No content available.</p>' }}
             />
           </div>
