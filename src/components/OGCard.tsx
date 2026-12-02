@@ -11,13 +11,23 @@ interface OGCardProps {
   fallbackImage?: string;
 }
 
+interface ExtendedOgData extends OgData {
+  isIcon?: boolean;
+}
+
 export function OGCard({ url, label, fallbackImage }: OGCardProps) {
-  const [ogData, setOgData] = useState<OgData | null>(null);
+  const [ogData, setOgData] = useState<ExtendedOgData | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
+    setImgFailed(false);
     const fetchOGData = async () => {
       try {
-        const data = await fetchJson<OgData>(`/api/og-data?url=${encodeURIComponent(url)}`, {}, 'Failed to fetch OG data');
+        const data = await fetchJson<ExtendedOgData>(
+          `/api/og-data?url=${encodeURIComponent(url)}`,
+          {},
+          'Failed to fetch OG data'
+        );
         setOgData(data);
       } catch (err) {
         console.error(err);
@@ -30,8 +40,8 @@ export function OGCard({ url, label, fallbackImage }: OGCardProps) {
   }, [url]);
 
   const displayTitle = ogData?.title || label;
-  const displayImage = ogData?.image || fallbackImage;
-  const isFallbackImage = !ogData?.image && !!fallbackImage;
+  const displayImage = !imgFailed ? ogData?.image || fallbackImage : fallbackImage;
+  const isIconOrFallback = Boolean(ogData?.isIcon) || (!ogData?.image && Boolean(fallbackImage));
 
   return (
     <a
@@ -53,19 +63,22 @@ export function OGCard({ url, label, fallbackImage }: OGCardProps) {
           <img
             src={displayImage}
             alt={displayTitle}
+            referrerPolicy="no-referrer"
+            loading="lazy"
             className={`h-full w-full transition-transform duration-300 ${
-              isFallbackImage ? 'object-contain p-5' : 'object-cover group-hover:scale-105'
+              isIconOrFallback ? 'object-contain p-6' : 'object-cover group-hover:scale-105'
             }`}
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-              (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
+            onError={() => {
+              if (!imgFailed) {
+                setImgFailed(true);
+              }
             }}
           />
-        ) : null}
-
-        <div className={`absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-700 ${displayImage ? 'hidden' : ''}`}>
-          <Globe className="h-10 w-10" />
-        </div>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-700">
+            <Globe className="h-10 w-10" />
+          </div>
+        )}
       </div>
 
       <div className="px-3.5 py-3">

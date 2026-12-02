@@ -429,32 +429,110 @@ router.get('/auth/verify', authenticateToken, (req: any, res) => {
 
 // Fetch Open Graph Data
 router.get('/og-data', async (req, res) => {
-  const targetUrl = req.query.url as string;
-  if (!targetUrl) return res.status(400).json({ error: 'URL is required' });
+  const rawUrl = (req.query.url as string || '').trim();
+  if (!rawUrl) return res.status(400).json({ error: 'URL is required' });
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`);
+  } catch {
+    return res.status(400).json({ error: 'Invalid URL' });
+  }
+
+  const targetUrl = parsedUrl.toString();
+
+  const resolveUrl = (candidate: string | undefined, base: string): string | undefined => {
+    if (!candidate) return undefined;
+    const trimmed = candidate.trim();
+    if (!trimmed || trimmed.startsWith('data:')) return undefined;
+    try {
+      return new URL(trimmed, base).toString();
+    } catch {
+      return undefined;
+    }
+  };
 
   try {
     const response = await fetch(targetUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }
+      redirect: 'follow',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
     });
+
+    const finalUrl = response.url || targetUrl;
+    const faviconFallback = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsedUrl.hostname)}&sz=128`;
+
+    if (!response.ok) {
+      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
+      return res.json({
+        title: undefined,
+        description: undefined,
+        image: faviconFallback,
+        isIcon: true,
+        url: finalUrl,
+      });
+    }
+
     const html = await response.text();
     const $ = cheerio.load(html);
 
-    const getMetaTag = (name: string) =>
-      $(`meta[property="og:${name}"]`).attr('content') ||
-      $(`meta[name="${name}"]`).attr('content') ||
-      $(`meta[name="twitter:${name}"]`).attr('content');
-
-    const ogData = {
-      title: getMetaTag('title') || $('title').text(),
-      description: getMetaTag('description'),
-      image: getMetaTag('image'),
-      url: getMetaTag('url') || targetUrl,
+    const getMetaTag = (names: string[]) => {
+      for (const name of names) {
+        const val =
+          $(`meta[property="${name}"]`).attr('content') ||
+          $(`meta[name="${name}"]`).attr('content');
+        if (val && val.trim()) return val.trim();
+      }
+      return undefined;
     };
 
-    res.json(ogData);
+    const rawTitle = getMetaTag(['og:title', 'twitter:title']) || $('title').first().text().trim();
+    const isErrorTitle = /^(403|404|500|502|503)\b|forbidden|access denied|just a moment/i.test(rawTitle || '');
+
+    const rawImage =
+      getMetaTag([
+        'og:image:secure_url',
+        'og:image',
+        'og:image:url',
+        'twitter:image',
+        'twitter:image:src',
+        'image',
+      ]) ||
+      $('link[rel="image_src"]').attr('href');
+
+    const resolvedOgImage = resolveUrl(rawImage, finalUrl);
+
+    const rawIcon =
+      $('link[rel="apple-touch-icon"]').attr('href') ||
+      $('link[rel="apple-touch-icon-precomposed"]').attr('href') ||
+      $('link[rel="icon"]').attr('href') ||
+      $('link[rel="shortcut icon"]').attr('href');
+
+    const resolvedIcon = resolveUrl(rawIcon, finalUrl) || faviconFallback;
+
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    res.json({
+      title: isErrorTitle ? undefined : rawTitle || undefined,
+      description: getMetaTag(['og:description', 'description', 'twitter:description']),
+      image: resolvedOgImage || resolvedIcon,
+      isIcon: !resolvedOgImage,
+      url: getMetaTag(['og:url']) || finalUrl,
+    });
   } catch (error) {
     console.error('OG Fetch Error:', error);
-    res.status(500).json({ error: 'Failed to fetch OG data' });
+    const faviconFallback = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsedUrl.hostname)}&sz=128`;
+    res.json({
+      title: undefined,
+      description: undefined,
+      image: faviconFallback,
+      isIcon: true,
+      url: targetUrl,
+    });
   }
 });
 
