@@ -18,27 +18,27 @@ interface OrbitalHeroBackdropProps {
 
 const glowPalettes = [
   {
-    cls: 'border-blue-500/45 shadow-[0_0_28px_rgba(45,129,255,0.35)] dark:shadow-[0_0_38px_rgba(45,129,255,0.48)]',
+    cls: 'border-blue-400/60 shadow-[0_0_28px_rgba(45,129,255,0.45),inset_0_0_14px_rgba(45,129,255,0.22)] dark:shadow-[0_0_38px_rgba(45,129,255,0.6),inset_0_0_16px_rgba(96,165,250,0.3)]',
     color: '#60a5fa',
   },
   {
-    cls: 'border-emerald-500/45 shadow-[0_0_28px_rgba(16,185,129,0.35)] dark:shadow-[0_0_38px_rgba(16,185,129,0.48)]',
+    cls: 'border-emerald-400/60 shadow-[0_0_28px_rgba(16,185,129,0.45),inset_0_0_14px_rgba(16,185,129,0.22)] dark:shadow-[0_0_38px_rgba(16,185,129,0.6),inset_0_0_16px_rgba(52,211,153,0.3)]',
     color: '#34d399',
   },
   {
-    cls: 'border-violet-500/45 shadow-[0_0_28px_rgba(139,92,246,0.35)] dark:shadow-[0_0_38px_rgba(139,92,246,0.48)]',
+    cls: 'border-violet-400/60 shadow-[0_0_28px_rgba(139,92,246,0.45),inset_0_0_14px_rgba(139,92,246,0.22)] dark:shadow-[0_0_38px_rgba(139,92,246,0.6),inset_0_0_16px_rgba(167,139,250,0.3)]',
     color: '#a78bfa',
   },
   {
-    cls: 'border-amber-500/45 shadow-[0_0_28px_rgba(245,158,11,0.35)] dark:shadow-[0_0_38px_rgba(245,158,11,0.48)]',
+    cls: 'border-amber-400/60 shadow-[0_0_28px_rgba(245,158,11,0.45),inset_0_0_14px_rgba(245,158,11,0.22)] dark:shadow-[0_0_38px_rgba(245,158,11,0.6),inset_0_0_16px_rgba(251,191,36,0.3)]',
     color: '#fbbf24',
   },
   {
-    cls: 'border-cyan-500/45 shadow-[0_0_28px_rgba(6,182,212,0.35)] dark:shadow-[0_0_38px_rgba(6,182,212,0.48)]',
+    cls: 'border-cyan-400/60 shadow-[0_0_28px_rgba(6,182,212,0.45),inset_0_0_14px_rgba(6,182,212,0.22)] dark:shadow-[0_0_38px_rgba(6,182,212,0.6),inset_0_0_16px_rgba(34,211,238,0.3)]',
     color: '#22d3ee',
   },
   {
-    cls: 'border-rose-500/45 shadow-[0_0_28px_rgba(244,63,94,0.35)] dark:shadow-[0_0_38px_rgba(244,63,94,0.48)]',
+    cls: 'border-rose-400/60 shadow-[0_0_28px_rgba(244,63,94,0.45),inset_0_0_14px_rgba(244,63,94,0.22)] dark:shadow-[0_0_38px_rgba(244,63,94,0.6),inset_0_0_16px_rgba(251,113,133,0.3)]',
     color: '#fb7185',
   },
 ];
@@ -642,13 +642,18 @@ export function OrbitalHeroBackdrop({ subsidiaries = [], clients = [] }: Orbital
                 })}
               </div>
 
-              {/* Main Card Body */}
+              {/* Main Planetary Sphere Body */}
               <div
                 ref={(el) => {
                   boxRefs.current[idx] = el;
                 }}
-                className={`relative flex h-16 w-16 items-center justify-center rounded-2xl border bg-[var(--bg-raised)]/95 p-2 backdrop-blur-md transition-[border-color] duration-200 group-hover:border-white/60 sm:h-[74px] sm:w-[74px] ${palette.cls}`}
+                className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 bg-[var(--bg-raised)]/95 p-2.5 backdrop-blur-md transition-[border-color] duration-200 group-hover:border-white/75 sm:h-[76px] sm:w-[76px] ${palette.cls}`}
               >
+                {/* Subtle spherical planet highlight */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,0.22),transparent_60%)]"
+                />
                 {showImage ? (
                   <img
                     src={imgSrc}
@@ -656,7 +661,7 @@ export function OrbitalHeroBackdrop({ subsidiaries = [], clients = [] }: Orbital
                     referrerPolicy="no-referrer"
                     loading="lazy"
                     onError={() => setFailedImages((prev) => ({ ...prev, [keyId]: true }))}
-                    className="h-full w-full rounded-xl object-contain"
+                    className="relative z-10 h-full w-full rounded-full object-contain"
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center text-center">
