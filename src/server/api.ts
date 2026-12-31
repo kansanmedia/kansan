@@ -785,68 +785,38 @@ router.post('/applications', async (req, res) => {
 
 // --- ADMIN PROTECTED ROUTES ---
 
-// Image Upload
-router.post('/admin/upload', authenticateToken, upload.single('image'), async (req, res) => {
+// Image Upload (local disk storage in public/uploads)
+router.post('/admin/upload', authenticateToken, upload.single('image'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
-  try {
-    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
-      throw new Error('Cloudinary credentials are not configured in .env');
-    }
-
-    const cloudinary = require('cloudinary').v2;
-    cloudinary.config({ 
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-      api_key: process.env.CLOUDINARY_API_KEY, 
-      api_secret: process.env.CLOUDINARY_API_SECRET 
-    });
-
-    const result = await cloudinary.uploader.upload(req.file.path, {
-      folder: 'kansan_group',
-      use_filename: true,
-      unique_filename: true
-    });
-
-    try { fs.unlinkSync(req.file.path); } catch (e) {}
-    return res.json({ url: result.secure_url });
-  } catch (error: any) {
-    console.error('Image upload error:', error);
-    try { fs.unlinkSync(req.file.path); } catch (e) {}
-    res.status(500).json({ error: error.message || 'Failed to upload to Cloudinary' });
-  }
+  return res.json({ url: `/uploads/${req.file.filename}` });
 });
 
-router.get('/admin/upload-library', authenticateToken, async (req, res) => {
+router.get('/admin/upload-library', authenticateToken, (req, res) => {
   try {
-    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    if (!fs.existsSync(UPLOAD_DIR)) {
       return res.json([]);
     }
 
-    const cloudinary = require('cloudinary').v2;
-    cloudinary.config({ 
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-      api_key: process.env.CLOUDINARY_API_KEY, 
-      api_secret: process.env.CLOUDINARY_API_SECRET 
-    });
+    const files = fs
+      .readdirSync(UPLOAD_DIR)
+      .filter((name) => ALLOWED_UPLOAD_EXTENSIONS.has(path.extname(name).toLowerCase()))
+      .map((name) => {
+        const fullPath = path.join(UPLOAD_DIR, name);
+        const stat = fs.statSync(fullPath);
+        return {
+          name,
+          url: `/uploads/${encodeURIComponent(name)}`,
+          modified: stat.mtimeMs,
+        };
+      })
+      .sort((a, b) => b.modified - a.modified);
 
-    // Note: the resources API returns up to 10 by default, let's fetch more
-    const result = await cloudinary.api.resources({ 
-      type: 'upload', 
-      prefix: 'kansan_group/',
-      max_results: 100 
-    });
-    
-    const files = result.resources.map((resource: any) => ({
-      name: resource.public_id.split('/').pop(),
-      url: resource.secure_url,
-      modified: new Date(resource.created_at).getTime(),
-    })).sort((a: any, b: any) => b.modified - a.modified);
-
-    res.json(files);
+    return res.json(files);
   } catch (error: any) {
-    res.status(500).json({ error: 'Failed to load upload library from Cloudinary', details: error.message });
+    return res.status(500).json({ error: 'Failed to load upload library', details: error.message });
   }
 });
 

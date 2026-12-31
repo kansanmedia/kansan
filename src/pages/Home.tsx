@@ -170,11 +170,6 @@ export function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="font-mono-tech mb-6 inline-flex items-center gap-2 rounded-xs border border-line-strong bg-[var(--bg-raised)]/85 px-3.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] backdrop-blur-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                  {section.title}
-                </div>
-
                 <h1 className="font-display mx-auto mb-6 max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-6xl lg:text-7xl">
                   {heroTitle}
                 </h1>
