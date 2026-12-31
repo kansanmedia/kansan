@@ -48,17 +48,17 @@ export function OGCard({ url, label, fallbackImage }: OGCardProps) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="corporate-card group block w-[240px] overflow-hidden rounded-xl sm:w-[260px]"
+      className="corporate-card group block w-[240px] overflow-hidden rounded-sm sm:w-[260px]"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-300">
-        <div className="flex items-center gap-2 truncate">
-          <Globe className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+      <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5 text-[11px] font-medium text-[var(--ink-muted)]">
+        <div className="font-mono-tech flex items-center gap-2 truncate">
+          <Globe className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
           <span className="truncate">{label}</span>
         </div>
-        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--ink-faint)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--ink)]" />
       </div>
 
-      <div className="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-900">
+      <div className="relative aspect-video overflow-hidden bg-[var(--bg-sunken)]">
         {displayImage ? (
           <img
             src={displayImage}
@@ -75,14 +75,14 @@ export function OGCard({ url, label, fallbackImage }: OGCardProps) {
             }}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-slate-300 dark:text-slate-700">
+          <div className="absolute inset-0 flex items-center justify-center text-[var(--ink-faint)]">
             <Globe className="h-10 w-10" />
           </div>
         )}
       </div>
 
-      <div className="px-3.5 py-3">
-        <h3 className="line-clamp-1 text-sm font-semibold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+      <div className="border-t border-line px-3.5 py-3">
+        <h3 className="font-display line-clamp-1 text-sm font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
           {displayTitle}
         </h3>
       </div>

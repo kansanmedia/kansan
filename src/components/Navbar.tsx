@@ -63,25 +63,25 @@ export function Navbar() {
   const showLogo = Boolean(logoUrl) && !logoLoadFailed;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#090d16]/85">
+    <header className="premium-panel sticky top-0 z-50 border-b border-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
+        <div className="flex h-14 items-center justify-between gap-4">
           <Link to="/" className="flex shrink-0 items-center gap-2.5">
             {showLogo ? (
               <img
                 src={logoUrl}
                 alt={siteTitle}
-                className="h-9 w-auto object-contain"
+                className="h-8 w-auto object-contain"
                 onError={() => setLogoLoadFailed(true)}
               />
             ) : settingsLoading ? (
-              <div className="h-9 w-28 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+              <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />
             ) : (
               <>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-                  <Building2 className="h-5 w-5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                  <Building2 className="h-4 w-4" />
                 </div>
-                <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                <span className="font-display text-base font-extrabold uppercase tracking-tight text-[var(--ink)]">
                   {siteTitle}
                 </span>
               </>
@@ -96,10 +96,10 @@ export function Navbar() {
                   key={item.label}
                   to={item.url}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'font-mono-tech rounded-xs px-2.5 py-1.5 text-[11px] font-medium transition-colors',
                     active
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                      ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                      : 'text-[var(--ink-muted)] hover:bg-[var(--line)] hover:text-[var(--ink)]'
                   )}
                 >
                   {item.label}
@@ -108,25 +108,32 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2.5 lg:flex">
-            <ThemeToggle />
-            {isAuthenticated && (
+          <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle className="rounded-xs border-line bg-transparent" />
+            {isAuthenticated ? (
               <Link
                 to="/admin"
-                className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+                className="font-mono-tech btn-invert rounded-xs px-3.5 py-2 text-[11px] font-semibold"
               >
                 Admin Panel
+              </Link>
+            ) : (
+              <Link
+                to="/contact"
+                className="font-mono-tech btn-invert rounded-xs px-3.5 py-2 text-[11px] font-semibold"
+              >
+                Get Started
               </Link>
             )}
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle />
+            <ThemeToggle className="rounded-xs border-line bg-transparent" />
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-line text-[var(--ink)] transition-colors hover:bg-[var(--line)]"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -135,7 +142,7 @@ export function Navbar() {
       </div>
 
       {isOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-[#090d16] lg:hidden">
+        <div className="border-t border-line bg-[var(--bg-raised)] px-4 py-4 lg:hidden">
           <div className="space-y-1">
             {navItems.map((item) => {
               const active = location.pathname === item.url;
@@ -145,25 +152,23 @@ export function Navbar() {
                   to={item.url}
                   onClick={() => setIsOpen(false)}
                   className={cn(
-                    'block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    'font-mono-tech block rounded-xs px-3 py-2.5 text-xs font-medium transition-colors',
                     active
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                      ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                      : 'text-[var(--ink-muted)] hover:bg-[var(--line)] hover:text-[var(--ink)]'
                   )}
                 >
                   {item.label}
                 </Link>
               );
             })}
-            {isAuthenticated && (
-              <Link
-                to="/admin"
-                onClick={() => setIsOpen(false)}
-                className="mt-2 block rounded-lg bg-slate-900 px-3 py-2.5 text-center text-sm font-semibold text-white dark:bg-blue-600"
-              >
-                Admin Panel
-              </Link>
-            )}
+            <Link
+              to={isAuthenticated ? '/admin' : '/contact'}
+              onClick={() => setIsOpen(false)}
+              className="font-mono-tech btn-invert mt-3 block rounded-xs px-3 py-2.5 text-center text-xs font-semibold"
+            >
+              {isAuthenticated ? 'Admin Panel' : 'Get Started'}
+            </Link>
           </div>
         </div>
       )}

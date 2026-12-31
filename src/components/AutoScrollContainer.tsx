@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 
 interface AutoScrollContainerProps {
   children: React.ReactNode;
@@ -7,42 +6,28 @@ interface AutoScrollContainerProps {
   pauseOnHover?: boolean;
 }
 
-export function AutoScrollContainer({ 
-  children, 
-  speed = 40, 
-  pauseOnHover = true 
+export function AutoScrollContainer({
+  children,
+  speed = 40,
+  pauseOnHover = true,
 }: AutoScrollContainerProps) {
   return (
-    <div 
-      className="overflow-hidden relative w-full"
+    <div
+      className={`relative w-full overflow-hidden ${pauseOnHover ? 'marquee-container' : ''}`}
       style={{
-        maskImage: 'linear-gradient(to right, transparent, black 5%, black 95%, transparent)',
-        WebkitMaskImage: 'linear-gradient(to right, transparent, black 5%, black 95%, transparent)'
+        maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
+        WebkitMaskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
       }}
     >
-      <motion.div
-        className="flex gap-2 py-2 sm:gap-4 sm:py-3 md:gap-8 md:py-4"
-        animate={{
-          x: ["0%", "-50%"],
-        }}
-        transition={{
-          x: {
-            repeat: Infinity,
-            repeatType: "loop",
-            duration: speed,
-            ease: "linear",
-          },
-        }}
-        style={{ width: "fit-content" }}
-        whileHover={pauseOnHover ? { animationPlayState: "paused" } : undefined}
+      <div
+        className="animate-marquee flex w-max gap-4 py-3 sm:gap-6 md:gap-8"
+        style={{ '--marquee-duration': `${speed}s` } as React.CSSProperties}
       >
-        <div className="flex min-w-max gap-2 sm:gap-4 md:gap-8">
+        <div className="flex min-w-max gap-4 sm:gap-6 md:gap-8">{children}</div>
+        <div className="flex min-w-max gap-4 sm:gap-6 md:gap-8" aria-hidden="true">
           {children}
         </div>
-        <div className="flex min-w-max gap-2 sm:gap-4 md:gap-8" aria-hidden="true">
-          {children}
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

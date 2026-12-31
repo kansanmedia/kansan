@@ -4,6 +4,8 @@ import { ArrowRight, Building2, Users, Globe, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { OGCard } from '../components/OGCard';
 import { AutoScrollContainer } from '../components/AutoScrollContainer';
+import { OrbitalHeroBackdrop } from '../components/OrbitalHeroBackdrop';
+import { SectionRuler } from '../components/SectionRuler';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import type { HomepageCollectionPayload } from '../types/admin';
@@ -70,27 +72,49 @@ export function Home() {
     'hero_description',
     'Kansan Group is a diversified holding company driving innovation and sustainable growth across technology, real estate, and logistics sectors.'
   );
-  const heroImage = getSettingValue(
-    'hero_image',
-    'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop'
-  );
   const heroPrimaryLabel = getSettingValue('hero_primary_label', 'Explore Services');
   const heroPrimaryLink = getSettingValue('hero_primary_link', '/services');
   const heroSecondaryLabel = getSettingValue('hero_secondary_label', 'Contact Us');
   const heroSecondaryLink = getSettingValue('hero_secondary_link', '/contact');
 
-  const renderSectionHeading = (title: string, description: string) => (
-    <div className="mb-12 text-center">
-      <h2 className="font-display mb-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+  const enabledSections = sections.filter(
+    (section) =>
+      section.is_enabled === true ||
+      section.is_enabled === 1 ||
+      section.is_enabled === '1' ||
+      section.is_enabled === 'true'
+  );
+
+  const rulerItems = enabledSections
+    .filter((s) => s.type !== 'hero')
+    .map((s) => ({
+      id: `section-${s.type}-${s.id}`,
+      label: s.title,
+    }));
+
+  const renderSectionHeading = (kicker: string, title: string, description: string) => (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="mb-12 text-center"
+    >
+      <p className="font-mono-tech mb-2.5 text-[11px] font-medium text-[var(--accent)]">
+        {kicker}
+      </p>
+      <h2 className="font-display mb-3 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
         {title}
       </h2>
-      <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+      <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
         {description}
       </p>
-    </div>
+    </motion.div>
   );
 
   const renderSection = (section: any) => {
+    const sectionAnchor = `section-${section.type}-${section.id}`;
+
     if (String(section.type).startsWith('collection:')) {
       const collectionSlug = String(section.type).slice('collection:'.length);
       const matchedCollection = collections.find((item) => item.collection.slug === collectionSlug);
@@ -98,26 +122,28 @@ export function Home() {
       return (
         <section
           key={section.id}
-          className="border-b border-slate-200 bg-white py-20 dark:border-slate-800/80 dark:bg-[#090d16]"
+          id={sectionAnchor}
+          className="border-b border-line bg-[var(--bg)] py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {renderSectionHeading(
+              'Collection',
               matchedCollection?.collection.section_title || section.title,
               matchedCollection?.collection.section_description || 'Custom collection content managed from the admin panel.'
             )}
 
             {!dbError && (
               collectionsLoading ? (
-                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Loading section...</div>
+                <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading section...</div>
               ) : matchedCollection && matchedCollection.items.length > 0 ? (
                 <AutoScrollContainer speed={55}>
                   {matchedCollection.items.map((item) => (
                     <div
                       key={item.id}
-                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-xl text-left sm:w-[300px]"
+                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-sm text-left sm:w-[300px]"
                     >
                       {item.image && (
-                        <div className="relative h-56 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        <div className="relative h-56 w-full overflow-hidden border-b border-line bg-[var(--bg-sunken)]">
                           <img
                             src={item.image}
                             alt={item.title}
@@ -128,28 +154,28 @@ export function Home() {
                         </div>
                       )}
                       <div className="flex flex-grow flex-col p-6">
-                        <h3 className="font-display mb-1 text-lg font-bold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                        <h3 className="font-display mb-1 text-lg font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
                           {item.title}
                         </h3>
                         {item.subtitle && (
-                          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
                             {item.subtitle}
                           </p>
                         )}
                         {item.description && (
-                          <p className="mb-5 line-clamp-3 flex-grow text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                          <p className="mb-5 line-clamp-3 flex-grow text-sm leading-relaxed text-[var(--ink-muted)]">
                             {item.description}
                           </p>
                         )}
                         {item.link_url && (
-                          <div className="mt-auto border-t border-slate-100 pt-4 dark:border-slate-800">
+                          <div className="mt-auto border-t border-line pt-4">
                             <a
                               href={item.link_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                              className="font-mono-tech inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
                             >
-                              Learn more <ArrowRight className="h-4 w-4" />
+                              Learn more <ArrowRight className="h-3.5 w-3.5" />
                             </a>
                           </div>
                         )}
@@ -158,7 +184,7 @@ export function Home() {
                   ))}
                 </AutoScrollContainer>
               ) : (
-                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                   No items found for this section yet.
                 </div>
               )
@@ -173,43 +199,53 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="relative flex min-h-[calc(100vh-64px)] items-center overflow-hidden bg-slate-950 text-white"
+            id={sectionAnchor}
+            className="relative flex min-h-[calc(100vh-56px)] items-center overflow-hidden border-b border-line bg-[var(--bg)]"
           >
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('${heroImage}')` }}
-            />
-            <div className="absolute inset-0 bg-slate-950/75" />
-            <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+            {/* ArtCraft-inspired concentric orbital radar with orbiting subsidiaries & clients */}
+            <OrbitalHeroBackdrop subsidiaries={subsidiaries} clients={clients} />
+
+            <div className="relative z-20 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8">
               <motion.div
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55 }}
-                className="max-w-3xl"
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-blue-200 backdrop-blur-sm">
+                <div className="font-mono-tech mb-6 inline-flex items-center gap-2 rounded-xs border border-line-strong bg-[var(--bg-raised)]/85 px-3.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)] backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                   {section.title}
                 </div>
-                <h1 className="font-display mb-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+
+                <h1 className="font-display mx-auto mb-6 max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-6xl lg:text-7xl">
                   {heroTitle}
                 </h1>
-                <p className="mb-10 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+
+                <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
                   {heroDescription}
                 </p>
-                <div className="flex flex-wrap gap-3.5">
+
+                <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
                     to={heroPrimaryLink}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+                    className="font-mono-tech btn-invert inline-flex items-center gap-2 rounded-xs px-6 py-3.5 text-xs font-semibold"
                   >
                     {heroPrimaryLabel}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     to={heroSecondaryLink}
-                    className="inline-flex items-center rounded-lg border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                    className="font-mono-tech btn-outline-tech inline-flex items-center rounded-xs bg-[var(--bg-raised)]/70 px-6 py-3.5 text-xs font-semibold backdrop-blur-sm"
                   >
                     {heroSecondaryLabel}
                   </Link>
+                </div>
+
+                <div className="font-mono-tech mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] text-[var(--ink-faint)]">
+                  <span>ENTERPRISE SOLUTIONS</span>
+                  <span>·</span>
+                  <span>GLOBAL OPERATIONS</span>
+                  <span>·</span>
+                  <span>STRATEGIC GROWTH</span>
                 </div>
               </motion.div>
             </div>
@@ -243,23 +279,28 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="border-b border-slate-200 bg-white py-16 dark:border-slate-800/80 dark:bg-[#090d16]"
+            id={sectionAnchor}
+            className="border-b border-line bg-[var(--bg-raised)]"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+              <div className="grid grid-cols-2 divide-x divide-y divide-[var(--line)] border-x border-line md:grid-cols-4 md:divide-y-0">
                 {stats.map((stat, i) => (
-                  <div
+                  <motion.div
                     key={i}
-                    className="corporate-surface flex flex-col items-center rounded-xl px-5 py-7 text-center"
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.4, delay: i * 0.06 }}
+                    className="flex flex-col items-center px-5 py-9 text-center transition-colors hover:bg-[var(--bg)]"
                   >
-                    <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                      <stat.icon className="h-5 w-5" />
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-[var(--accent)]">
+                      <stat.icon className="h-4 w-4" />
                     </div>
                     <CountUpStat value={stat.value} />
-                    <div className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div className="font-mono-tech text-[10px] font-medium text-[var(--ink-muted)]">
                       {stat.label}
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -271,33 +312,35 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="border-b border-slate-200 bg-slate-50 py-20 dark:border-slate-800/80 dark:bg-[#0c1220]"
+            id={sectionAnchor}
+            className="border-b border-line bg-[var(--bg)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               {renderSectionHeading(
+                '01 // Capabilities',
                 section.title,
                 'Delivering excellence across multiple industries through our specialized divisions.'
               )}
 
               {dbError ? (
-                <div className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                <div className="mx-auto max-w-2xl rounded-sm border border-red-300 bg-red-50 p-6 text-center text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
                   <h3 className="mb-2 text-lg font-bold">Database Connection Failed</h3>
                   <p className="overflow-x-auto rounded bg-red-100 p-3 text-left font-mono text-xs dark:bg-red-950/60">
                     {dbError}
                   </p>
                 </div>
               ) : servicesLoading ? (
-                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Loading services...</div>
+                <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading services...</div>
               ) : services.length > 0 ? (
                 <AutoScrollContainer speed={60}>
                   {services.map((service: any) => (
                     <Link
                       key={service.id}
                       to={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
-                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-xl text-left sm:w-[320px]"
+                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-sm text-left sm:w-[320px]"
                     >
                       {service.image && (
-                        <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        <div className="relative h-44 w-full overflow-hidden border-b border-line bg-[var(--bg-sunken)]">
                           <img
                             src={service.image}
                             alt={service.title}
@@ -307,16 +350,16 @@ export function Home() {
                       )}
 
                       <div className="flex flex-grow flex-col p-6">
-                        <h3 className="font-display mb-2 text-lg font-bold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                        <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
                           {service.title}
                         </h3>
-                        <p className="mb-6 line-clamp-3 flex-grow text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                        <p className="mb-6 line-clamp-3 flex-grow text-sm leading-relaxed text-[var(--ink-muted)]">
                           {service.description}
                         </p>
 
                         <div className="mt-auto">
                           {service.price_type && service.price_type !== 'Contact Us' && (
-                            <div className="mb-4 inline-flex w-fit items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300">
+                            <div className="font-mono-tech mb-4 inline-flex w-fit items-center rounded-xs border border-line bg-[var(--bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]">
                               {service.price_currency} {service.price_amount}
                               <span className="ml-1 font-normal opacity-80">
                                 {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
@@ -324,9 +367,9 @@ export function Home() {
                             </div>
                           )}
 
-                          <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold text-blue-600 dark:border-slate-800 dark:text-blue-400">
+                          <div className="font-mono-tech flex items-center justify-between border-t border-line pt-4 text-xs font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
                             <span>Contact Us</span>
-                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                           </div>
                         </div>
                       </div>
@@ -334,7 +377,7 @@ export function Home() {
                   ))}
                 </AutoScrollContainer>
               ) : (
-                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                   No services found. Add some from the admin panel.
                 </div>
               )}
@@ -346,14 +389,19 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="border-b border-slate-200 bg-white py-20 dark:border-slate-800/80 dark:bg-[#090d16]"
+            id={sectionAnchor}
+            className="border-b border-line bg-[var(--bg-raised)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              {renderSectionHeading(section.title, 'A glimpse into our successful projects and partnerships.')}
+              {renderSectionHeading(
+                '02 // Selected Work',
+                section.title,
+                'A glimpse into our successful projects and partnerships.'
+              )}
 
               {!dbError && (
                 portfoliosLoading ? (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Loading portfolio...</div>
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading portfolio...</div>
                 ) : portfolios.length > 0 ? (
                   <AutoScrollContainer speed={80}>
                     {portfolios.map((portfolio: any) => (
@@ -366,15 +414,15 @@ export function Home() {
                             fallbackImage={portfolio.image}
                           />
                         ) : (
-                          <div className="corporate-card h-full overflow-hidden rounded-xl">
+                          <div className="corporate-card h-full overflow-hidden rounded-sm">
                             {portfolio.image && (
-                              <img src={portfolio.image} alt={portfolio.title} className="h-36 w-full object-cover" />
+                              <img src={portfolio.image} alt={portfolio.title} className="h-36 w-full border-b border-line object-cover" />
                             )}
                             <div className="p-5">
-                              <h3 className="font-display mb-1.5 text-lg font-bold text-slate-900 dark:text-white">
+                              <h3 className="font-display mb-1.5 text-lg font-bold text-[var(--ink)]">
                                 {portfolio.title}
                               </h3>
-                              <p className="line-clamp-2 text-sm text-slate-600 dark:text-slate-400">
+                              <p className="line-clamp-2 text-sm text-[var(--ink-muted)]">
                                 {portfolio.description}
                               </p>
                             </div>
@@ -384,7 +432,7 @@ export function Home() {
                     ))}
                   </AutoScrollContainer>
                 ) : (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No portfolio items found. Add some from the admin panel.
                   </div>
                 )
@@ -397,14 +445,19 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="border-b border-slate-200 bg-slate-50 py-20 dark:border-slate-800/80 dark:bg-[#0c1220]"
+            id={sectionAnchor}
+            className="border-b border-line bg-[var(--bg)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              {renderSectionHeading(section.title, 'The diverse companies that make up the Kansan Group.')}
+              {renderSectionHeading(
+                '03 // Ecosystem',
+                section.title,
+                'The diverse companies that make up the Kansan Group.'
+              )}
 
               {!dbError && (
                 subsidiariesLoading ? (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Loading subsidiaries...</div>
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading subsidiaries...</div>
                 ) : subsidiaries.length > 0 ? (
                   <AutoScrollContainer speed={70}>
                     {subsidiaries.map((sub: any) => (
@@ -417,14 +470,14 @@ export function Home() {
                             fallbackImage={sub.logo}
                           />
                         ) : (
-                          <div className="corporate-card flex h-full flex-col items-center rounded-xl p-6 text-center">
+                          <div className="corporate-card flex h-full flex-col items-center rounded-sm p-6 text-center">
                             {sub.logo && (
                               <img src={sub.logo} alt={sub.name} className="mb-5 h-14 object-contain" />
                             )}
-                            <h3 className="font-display mb-2 text-lg font-bold text-slate-900 dark:text-white">
+                            <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)]">
                               {sub.name}
                             </h3>
-                            <p className="line-clamp-3 text-sm text-slate-600 dark:text-slate-400">
+                            <p className="line-clamp-3 text-sm text-[var(--ink-muted)]">
                               {sub.description}
                             </p>
                           </div>
@@ -433,7 +486,7 @@ export function Home() {
                     ))}
                   </AutoScrollContainer>
                 ) : (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No subsidiaries found. Add some from the admin panel.
                   </div>
                 )
@@ -446,14 +499,19 @@ export function Home() {
         return (
           <section
             key={section.id}
-            className="border-b border-slate-200 bg-white py-20 dark:border-slate-800/80 dark:bg-[#090d16]"
+            id={sectionAnchor}
+            className="border-b border-line bg-[var(--bg-raised)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              {renderSectionHeading(section.title, 'Trusted by industry leaders worldwide.')}
+              {renderSectionHeading(
+                '04 // Partnerships',
+                section.title,
+                'Trusted by industry leaders worldwide.'
+              )}
 
               {!dbError && (
                 clientsLoading ? (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">Loading clients...</div>
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading clients...</div>
                 ) : clients.length > 0 ? (
                   <AutoScrollContainer speed={50}>
                     {clients.map((client: any) => (
@@ -466,19 +524,19 @@ export function Home() {
                             fallbackImage={client.logo}
                           />
                         ) : (
-                          <div className="corporate-card flex h-full flex-col items-center rounded-xl p-6 text-center">
+                          <div className="corporate-card flex h-full flex-col items-center rounded-sm p-6 text-center">
                             {client.logo ? (
                               <img src={client.logo} alt={client.name} className="mb-5 h-14 object-contain" />
                             ) : (
-                              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-lg font-bold text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
+                              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-lg font-bold text-[var(--accent)]">
                                 {client.name.charAt(0)}
                               </div>
                             )}
-                            <h3 className="font-display mb-2 text-lg font-bold text-slate-900 dark:text-white">
+                            <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)]">
                               {client.name}
                             </h3>
                             {client.testimonial && (
-                              <p className="line-clamp-2 text-sm italic text-slate-600 dark:text-slate-400">
+                              <p className="line-clamp-2 text-sm italic text-[var(--ink-muted)]">
                                 "{client.testimonial}"
                               </p>
                             )}
@@ -488,7 +546,7 @@ export function Home() {
                     ))}
                   </AutoScrollContainer>
                 ) : (
-                  <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                  <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No clients featured yet.
                   </div>
                 )
@@ -497,10 +555,10 @@ export function Home() {
               <div className="mt-12 text-center">
                 <Link
                   to="/clients"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:text-blue-400"
+                  className="font-mono-tech btn-outline-tech inline-flex items-center gap-2 rounded-xs px-5 py-2.5 text-xs font-semibold"
                 >
                   <span>View All Clients</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -513,29 +571,24 @@ export function Home() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
       {settingsLoading || sectionsLoading ? (
-        <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-7xl flex-col justify-center gap-6 px-4 sm:px-6 lg:px-8">
-          <div className="h-6 w-32 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
-          <div className="h-14 w-3/4 max-w-xl animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
-          <div className="h-6 w-2/3 max-w-lg animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+        <div className="mx-auto flex min-h-[calc(100vh-56px)] w-full max-w-4xl flex-col items-center justify-center gap-5 px-4 text-center sm:px-6 lg:px-8">
+          <div className="h-6 w-32 animate-pulse rounded bg-[var(--line)]" />
+          <div className="h-14 w-3/4 max-w-xl animate-pulse rounded bg-[var(--line)]" />
+          <div className="h-6 w-2/3 max-w-lg animate-pulse rounded bg-[var(--line)]" />
           <div className="flex gap-3 pt-2">
-            <div className="h-11 w-36 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-            <div className="h-11 w-32 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+            <div className="h-11 w-36 animate-pulse rounded bg-[var(--line)]" />
+            <div className="h-11 w-32 animate-pulse rounded bg-[var(--line)]" />
           </div>
         </div>
-      ) : sections.length > 0 ? (
-        sections
-          .filter(
-            (section) =>
-              section.is_enabled === true ||
-              section.is_enabled === 1 ||
-              section.is_enabled === '1' ||
-              section.is_enabled === 'true'
-          )
-          .map((section) => renderSection(section))
+      ) : enabledSections.length > 0 ? (
+        <>
+          {enabledSections.map((section) => renderSection(section))}
+          <SectionRuler sections={rulerItems} />
+        </>
       ) : (
-        <div className="py-32 text-center text-sm text-slate-500 dark:text-slate-400">
+        <div className="py-32 text-center text-sm text-[var(--ink-muted)]">
           Homepage content is being configured. Please check back soon.
         </div>
       )}
@@ -575,7 +628,7 @@ function CountUpStat({ value }: { value: string }) {
   }, [value]);
 
   return (
-    <div className="font-display mb-1 text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+    <div className="font-display mb-1 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
       {displayValue}
     </div>
   );
