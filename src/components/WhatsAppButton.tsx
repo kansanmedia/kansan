@@ -23,10 +23,18 @@ export function WhatsAppButton() {
       href={`https://wa.me/${rawPhone}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-950/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-500"
+      className="wa-planet-btn group fixed bottom-6 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full text-white transition-transform duration-300 hover:scale-110 md:bottom-6 md:left-6 md:right-auto"
       aria-label="Chat on WhatsApp"
     >
-      <WhatsAppIcon className="h-6 w-6" />
+      <span aria-hidden="true" className="wa-planet-ring" />
+      <span aria-hidden="true" className="wa-planet-moon-track">
+        <span className="wa-planet-moon" />
+      </span>
+      <span
+        aria-hidden="true"
+        className="wa-planet-sphere absolute inset-0 rounded-full border border-emerald-200/40"
+      />
+      <WhatsAppIcon className="relative z-10 h-6 w-6 drop-shadow-[0_1px_4px_rgba(2,44,34,0.75)]" />
     </a>
   );
 }

@@ -88,12 +88,12 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 border-b border-line pb-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:pr-6">
-            <div className="mb-4 flex items-center gap-2.5">
+            <div className="group mb-4 flex items-center gap-2.5">
               {showLogo ? (
                 <img
                   src={logoUrl}
                   alt={siteTitle}
-                  className="h-8 w-auto object-contain"
+                  className="brand-logo-cosmic h-8 w-auto object-contain"
                   onError={() => setLogoLoadFailed(true)}
                 />
               ) : settingsLoading ? (

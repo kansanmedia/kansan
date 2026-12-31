@@ -156,6 +156,128 @@
   animation: caught-wiggle 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Cosmic theme-adaptive logo overlay & glow */
+@keyframes cosmic-logo-pulse-light {
+  0%, 100% {
+    filter: brightness(0) saturate(100%) invert(8%) sepia(36%) saturate(2400%) hue-rotate(208deg) brightness(92%) contrast(106%) drop-shadow(0 0 5px rgba(45, 129, 255, 0.28));
+  }
+  50% {
+    filter: brightness(0) saturate(100%) invert(14%) sepia(56%) saturate(2800%) hue-rotate(214deg) brightness(96%) contrast(108%) drop-shadow(0 0 10px rgba(59, 130, 246, 0.45)) drop-shadow(0 0 16px rgba(99, 102, 241, 0.22));
+  }
+}
+
+@keyframes cosmic-logo-pulse-dark {
+  0%, 100% {
+    filter: brightness(0) saturate(100%) invert(97%) sepia(8%) saturate(550%) hue-rotate(184deg) brightness(106%) contrast(102%) drop-shadow(0 0 6px rgba(96, 165, 250, 0.7)) drop-shadow(0 0 16px rgba(139, 92, 246, 0.42));
+  }
+  50% {
+    filter: brightness(0) saturate(100%) invert(97%) sepia(14%) saturate(700%) hue-rotate(178deg) brightness(110%) contrast(104%) drop-shadow(0 0 10px rgba(56, 189, 248, 0.92)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.58));
+  }
+}
+
+.brand-logo-cosmic {
+  transition: filter 0.35s ease, transform 0.35s ease;
+  animation: cosmic-logo-pulse-light 4.8s ease-in-out infinite;
+}
+
+.dark .brand-logo-cosmic {
+  animation: cosmic-logo-pulse-dark 4.8s ease-in-out infinite;
+}
+
+.group:hover .brand-logo-cosmic,
+.brand-logo-cosmic:hover {
+  transform: scale(1.03);
+  filter: brightness(0) saturate(100%) invert(16%) sepia(85%) saturate(2900%) hue-rotate(212deg) brightness(96%) contrast(110%) drop-shadow(0 0 12px rgba(45, 129, 255, 0.58));
+}
+
+.dark .group:hover .brand-logo-cosmic,
+.dark .brand-logo-cosmic:hover {
+  filter: brightness(0) saturate(100%) invert(100%) drop-shadow(0 0 12px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 26px rgba(168, 85, 247, 0.75));
+}
+
+/* Planetary WhatsApp Sphere */
+@keyframes wa-planet-orbit {
+  from {
+    transform: rotate(-22deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotate(-22deg) rotateZ(360deg);
+  }
+}
+
+@keyframes wa-planet-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.wa-planet-btn {
+  animation: wa-planet-float 4.2s ease-in-out infinite;
+}
+
+.wa-planet-btn:hover {
+  animation-play-state: paused;
+}
+
+.wa-planet-sphere {
+  background: radial-gradient(circle at 30% 28%, #6ee7b7 0%, #10b981 36%, #047857 74%, #022c22 100%);
+  box-shadow:
+    inset -6px -8px 14px rgba(2, 44, 34, 0.68),
+    inset 4px 4px 10px rgba(209, 250, 229, 0.42),
+    0 0 18px rgba(16, 185, 129, 0.42),
+    0 8px 24px rgba(2, 44, 34, 0.35);
+}
+
+.dark .wa-planet-sphere {
+  box-shadow:
+    inset -6px -8px 14px rgba(2, 44, 34, 0.78),
+    inset 4px 4px 12px rgba(167, 243, 208, 0.5),
+    0 0 22px rgba(16, 185, 129, 0.62),
+    0 0 42px rgba(45, 212, 191, 0.28);
+}
+
+.wa-planet-ring {
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(110, 231, 183, 0.65);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+  transform: rotate(-22deg) scaleY(0.46);
+  pointer-events: none;
+}
+
+.wa-planet-moon-track {
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: wa-planet-orbit 7s linear infinite;
+}
+
+.wa-planet-moon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ee7b7 55%, #059669 100%);
+  box-shadow: 0 0 8px rgba(110, 231, 183, 0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo-cosmic,
+  .dark .brand-logo-cosmic,
+  .wa-planet-btn,
+  .wa-planet-moon-track {
+    animation: none;
+  }
+}
+
 .animate-orbit-slow {
   animation: orbit-spin 58s linear infinite;
 }

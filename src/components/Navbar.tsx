@@ -66,12 +66,12 @@ export function Navbar() {
     <header className="premium-panel sticky top-0 z-50 border-b border-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <Link to="/" className="group relative flex shrink-0 items-center gap-2.5">
             {showLogo ? (
               <img
                 src={logoUrl}
                 alt={siteTitle}
-                className="h-8 w-auto object-contain"
+                className="brand-logo-cosmic h-8 w-auto object-contain"
                 onError={() => setLogoLoadFailed(true)}
               />
             ) : settingsLoading ? (
