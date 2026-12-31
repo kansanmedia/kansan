@@ -705,8 +705,8 @@ function HumanAstronautCanvas({
       rig.torsoGroup.scale.set(1 + breath * 0.012, 1 + breath * 0.01, 1 + breath * 0.016);
 
       if (p === 'pulling') {
-        // Real zero-G swimming haul: diagonally tilted forward, smooth flutter kicks
-        const swim = t * 2.0;
+        // Real zero-G swimming haul: slow serene tilt & flutter kicks
+        const swim = t * 1.35;
         const tug = Math.sin(swim);
         const lag = Math.sin(swim - 0.7);
 
@@ -758,19 +758,19 @@ function HumanAstronautCanvas({
         tMatL.opacity = damp(tMatL.opacity, 0.42, 7, dt);
         tMatR.opacity = damp(tMatR.opacity, 0.42, 7, dt);
       } else if (p === 'leaning') {
-        // Real tilted zero-G spacewalk posture (never stiffly vertical!) + unique gentle drift
-        const float = Math.sin(t * 0.72);
-        const targetY = Math.PI * 0.16 + Math.sin(t * 0.24) * 0.65 + c.x * 0.42;
-        const targetX = 0.18 + c.y * 0.16 + Math.cos(t * 0.28) * 0.12;
+        // Ultra-calm dreamy tilted zero-G spacewalk posture
+        const float = Math.sin(t * 0.45);
+        const targetY = Math.PI * 0.16 + Math.sin(t * 0.15) * 0.55 + c.x * 0.38;
+        const targetX = 0.18 + c.y * 0.14 + Math.cos(t * 0.18) * 0.1;
         const baseTilt = -0.62; // ~36 deg diagonal space-floating tilt!
 
-        rig.root.rotation.y = damp(rig.root.rotation.y, targetY, 3.0, dt);
-        rig.root.rotation.x = damp(rig.root.rotation.x, targetX, 3.0, dt);
-        rig.root.rotation.z = damp(rig.root.rotation.z, baseTilt + Math.sin(t * 0.34) * 0.26 + float * 0.08, 2.8, dt);
-        rig.root.position.y = damp(rig.root.position.y, float * 0.1, 3.0, dt);
+        rig.root.rotation.y = damp(rig.root.rotation.y, targetY, 2.0, dt);
+        rig.root.rotation.x = damp(rig.root.rotation.x, targetX, 2.0, dt);
+        rig.root.rotation.z = damp(rig.root.rotation.z, baseTilt + Math.sin(t * 0.2) * 0.22 + float * 0.06, 1.8, dt);
+        rig.root.position.y = damp(rig.root.position.y, float * 0.08, 2.0, dt);
 
         if (isHov) {
-          const wave = Math.sin(t * 6.8);
+          const wave = Math.sin(t * 4.2);
           rig.armR.rotation.x = damp(rig.armR.rotation.x, -0.22, 7, dt);
           rig.armR.rotation.z = damp(rig.armR.rotation.z, 2.25 + wave * 0.22, 8, dt);
           rig.forearmR.rotation.x = damp(rig.forearmR.rotation.x, -0.18, 8, dt);
@@ -985,14 +985,14 @@ export function Robot3DHero({
             targetX = wp.x;
             targetY = wp.y;
           }
-          // Gentle calm organic drift speed (~0.55 damping)
-          posX = damp(posX, targetX, p === 'to-wall' ? 1.15 : 0.48, dt);
-          posY = damp(posY, targetY, p === 'to-wall' ? 1.15 : 0.48, dt);
+          // Ultra-calm organic zero-G floating drift
+          posX = damp(posX, targetX, p === 'to-wall' ? 0.45 : 0.2, dt);
+          posY = damp(posY, targetY, p === 'to-wall' ? 0.45 : 0.2, dt);
         } else if (p === 'destroying') {
           // Hold exact position while reacting to shatter
         } else if (p === 'fetching') {
-          posX = damp(posX, -220, 2.2, dt);
-          posY = damp(posY, h * 0.45, 2.0, dt);
+          posX = damp(posX, -220, 0.9, dt);
+          posY = damp(posY, h * 0.5, 0.85, dt);
         }
       }
 
