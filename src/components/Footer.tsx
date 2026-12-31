@@ -41,10 +41,7 @@ export function Footer() {
       .catch(() => setSubsidiaries([]));
   }, []);
 
-  const footerDescription = getSettingValue(
-    'footer_description',
-    'Empowering businesses through innovative solutions and strategic investments across multiple sectors.'
-  );
+  const footerDescription = getSettingValue('footer_description', '');
   const defaultQuickLinkUrls = ['/about', '/services', '/portfolio', '/contact'];
   const configuredQuickLinkUrls = (() => {
     if (!hasSettingValue('footer_quick_links')) {
@@ -76,15 +73,15 @@ export function Footer() {
   const quickLinksTitle = getSettingValue('footer_quick_links_title', 'Quick Links');
   const subsidiariesTitle = getSettingValue('footer_subsidiaries_title', 'Subsidiaries');
   const contactTitle = getSettingValue('footer_contact_title', 'Contact Us');
-  const footerAddress = getSettingValue('footer_address', '123 Corporate Blvd, Suite 500\nBusiness District, NY 10001');
-  const footerPhone = getSettingValue('footer_phone', '+1 (555) 123-4567');
-  const footerEmail = getSettingValue('footer_email', 'info@kansangroup.com');
+  const footerAddress = getSettingValue('footer_address', '');
+  const footerPhone = getSettingValue('footer_phone', '');
+  const footerEmail = getSettingValue('footer_email', '');
   const footerAdminLabel = getSettingValue('footer_admin_label', 'Admin Portal');
   const siteTitle = getSettingValue('site_title', 'Kansan Group');
   const logoUrl = settings?.site_logo;
   const showLogo = Boolean(logoUrl) && !logoLoadFailed;
-  const phoneHref = `tel:${footerPhone.replace(/[^\d+]/g, '')}`;
-  const emailHref = `mailto:${footerEmail}`;
+  const phoneHref = footerPhone ? `tel:${footerPhone.replace(/[^\d+]/g, '')}` : '';
+  const emailHref = footerEmail ? `mailto:${footerEmail}` : '';
 
   return (
     <footer className="border-t border-line bg-[var(--bg)] text-[var(--ink-muted)]">
@@ -112,9 +109,11 @@ export function Footer() {
                 </>
               )}
             </div>
-            <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-              {footerDescription}
-            </p>
+            {footerDescription && (
+              <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
+                {footerDescription}
+              </p>
+            )}
           </div>
 
           <div>
@@ -185,22 +184,28 @@ export function Footer() {
               {contactTitle}
             </h3>
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <span className="whitespace-pre-line">{footerAddress}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <a href={phoneHref} className="transition-colors hover:text-[var(--accent)]">
-                  {footerPhone}
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <a href={emailHref} className="transition-colors hover:text-[var(--accent)]">
-                  {footerEmail}
-                </a>
-              </li>
+              {footerAddress && (
+                <li className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <span className="whitespace-pre-line">{footerAddress}</span>
+                </li>
+              )}
+              {footerPhone && (
+                <li className="flex items-center gap-3">
+                  <Phone className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <a href={phoneHref} className="transition-colors hover:text-[var(--accent)]">
+                    {footerPhone}
+                  </a>
+                </li>
+              )}
+              {footerEmail && (
+                <li className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                  <a href={emailHref} className="transition-colors hover:text-[var(--accent)]">
+                    {footerEmail}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

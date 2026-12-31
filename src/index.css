@@ -28,19 +28,19 @@
   }
 
   .dark {
-    /* ArtCraft-inspired Obsidian Dark Tokens */
-    --bg: #0c0c0f;
-    --bg-raised: #131318;
-    --bg-sunken: #070709;
+    /* ArtCraft-inspired Cosmic Obsidian Dark Tokens */
+    --bg: #07080b;
+    --bg-raised: #0e1016;
+    --bg-sunken: #040507;
     --ink: #f4f4f6;
-    --ink-muted: rgba(244, 244, 246, 0.66);
-    --ink-faint: rgba(244, 244, 246, 0.42);
-    --line: rgba(255, 255, 255, 0.1);
+    --ink-muted: rgba(244, 244, 246, 0.68);
+    --ink-faint: rgba(244, 244, 246, 0.44);
+    --line: rgba(255, 255, 255, 0.11);
     --line-strong: rgba(255, 255, 255, 0.28);
     --accent: #2d81ff;
     --accent-ink: #60a5fa;
     --invert-bg: #f4f4f6;
-    --invert-fg: #0c0c0f;
+    --invert-fg: #07080b;
   }
 
   html {
@@ -88,6 +88,27 @@
   }
 }
 
+@keyframes starfall-fall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+  100% {
+    transform: translate3d(var(--star-drift, 18px), calc(100dvh + 18px), 0);
+  }
+}
+
+.animate-starfall {
+  animation: starfall-fall var(--star-dur, 14s) linear var(--star-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-starfall {
+    animation: none;
+    display: none;
+  }
+}
+
 @keyframes orbit-spin-reverse {
   to {
     transform: rotate(-360deg);
@@ -121,6 +142,18 @@
     opacity: 0.85;
     transform: scale(1.015);
   }
+}
+
+@keyframes caught-wiggle {
+  0% { transform: scale(1.04) rotate(0deg); }
+  20% { transform: scale(1.01) rotate(-2.2deg); }
+  45% { transform: scale(0.99) rotate(2.0deg); }
+  70% { transform: scale(1.005) rotate(-1.1deg); }
+  100% { transform: scale(0.99) rotate(0deg); }
+}
+
+.animate-caught-wiggle {
+  animation: caught-wiggle 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-orbit-slow {

@@ -21,6 +21,12 @@ async function ensureDatabaseReady(db: mysql.Pool) {
 
   if (!migrationPromise) {
     migrationPromise = (async () => {
+      // Skip auto-running seed SQL files if core tables already exist
+      const [existingTables]: any = await db.query("SHOW TABLES LIKE 'homepage_sections'");
+      if (Array.isArray(existingTables) && existingTables.length > 0) {
+        return;
+      }
+
       const sqlFiles = ['database.sql', 'migration_v1.sql'];
 
       for (const fileName of sqlFiles) {

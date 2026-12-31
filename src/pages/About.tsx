@@ -11,14 +11,11 @@ export function About() {
           transition={{ duration: 0.45 }}
           className="mb-14 border-b border-line pb-10 text-center"
         >
-          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
-            01 // Who We Are
-          </p>
           <h1 className="font-display mb-4 text-3xl font-extrabold text-[var(--ink)] sm:text-5xl">
             About Kansan Group
           </h1>
           <p className="mx-auto max-w-2xl text-base text-[var(--ink-muted)] sm:text-lg">
-            A legacy of excellence, driving innovation and sustainable growth across multiple sectors globally.
+            Driving innovation, technology, and sustainable growth across our businesses.
           </p>
         </motion.div>
 
@@ -33,17 +30,14 @@ export function About() {
             />
           </div>
           <div>
-            <p className="font-mono-tech mb-2 text-[11px] font-medium text-[var(--accent)]">
-              Principles
-            </p>
             <h2 className="font-display mb-4 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
               Our Vision & Mission
             </h2>
             <p className="mb-4 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-              At Kansan Group, we believe in creating long-term value through strategic investments and operational excellence. Our diverse portfolio of companies works synergistically to deliver outstanding results.
+              At Kansan Group, we build practical digital products, media platforms, and enterprise solutions designed for long-term value and operational excellence.
             </p>
             <p className="mb-6 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-              With over 30 years of experience, we have built a reputation for reliability, innovation, and ethical business practices. Our team of over 5,000 professionals across 25 countries is dedicated to pushing boundaries and setting new industry standards.
+              Our diversified portfolio of subsidiaries and partner engagements works together to deliver reliable engineering, clean design, and measurable impact.
             </p>
             <ul className="grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-2">
               {['Innovation First', 'Sustainable Growth', 'Global Reach', 'Excellence in Execution'].map((item, i) => (

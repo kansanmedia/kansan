@@ -8,6 +8,8 @@ import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdSenseSetup } from './components/AdSenseSetup';
+import { StarfallBackdrop } from './components/StarfallBackdrop';
+import { SectionRuler } from './components/SectionRuler';
 
 // Public Pages
 import { Home } from './pages/Home';
@@ -43,18 +45,20 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col">
+      <StarfallBackdrop />
       <Navbar />
       <motion.main
         key={location.pathname}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="flex-grow"
+        className="relative z-10 flex-grow"
       >
         {children}
       </motion.main>
       <Footer />
+      <SectionRuler />
       <WhatsAppButton />
     </div>
   );

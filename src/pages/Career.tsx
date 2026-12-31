@@ -26,9 +26,6 @@ export function Career() {
           transition={{ duration: 0.45 }}
           className="mb-14 border-b border-line pb-10 text-center"
         >
-          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
-            06 // Careers
-          </p>
           <h1 className="font-display mb-4 text-3xl font-extrabold text-[var(--ink)] sm:text-5xl">
             Join Our Team
           </h1>

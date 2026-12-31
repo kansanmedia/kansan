@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 interface SectionItem {
   id: string;
@@ -19,12 +20,16 @@ function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-export function SectionRuler({ sections }: { sections: SectionItem[] }) {
+export function SectionRuler({ sections }: { sections?: SectionItem[] }) {
   const [metrics, setMetrics] = useState<Record<string, CharMetrics> | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [autoSections, setAutoSections] = useState<SectionItem[]>([]);
+  const location = useLocation();
 
   const railRef = useRef<HTMLDivElement>(null);
   const needleRef = useRef<HTMLDivElement>(null);
+  const bracketRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
   const topPoolRef = useRef<HTMLDivElement>(null);
   const bottomPoolRef = useRef<HTMLDivElement>(null);
@@ -32,14 +37,81 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
   const sectionRefs = useRef<Array<{ letters: Array<HTMLSpanElement | null>; hit: HTMLAnchorElement | null }>>([]);
   const hoveredIdxRef = useRef<number>(-1);
   const draggingRef = useRef(false);
+  const railHoverRef = useRef(false);
+  const ghostYRef = useRef<number | null>(null);
+  const leaveTimerRef = useRef<number>(0);
+
+  // Auto-discover sections on every page when explicit sections prop is omitted
+  useEffect(() => {
+    if (sections && sections.length > 0) return;
+
+    const scanSections = () => {
+      const mainEl = document.querySelector('main');
+      if (!mainEl) return;
+
+      const explicit = Array.from(mainEl.querySelectorAll<HTMLElement>('[data-ruler-label]'));
+      const found: SectionItem[] = [];
+
+      if (explicit.length > 0) {
+        explicit.forEach((el, idx) => {
+          const label = (el.getAttribute('data-ruler-label') || '').trim();
+          if (!label) return;
+          if (!el.id) el.id = `ruler-sec-${idx}`;
+          found.push({ id: el.id, label });
+        });
+      } else {
+        // Fallback for inner pages: pick h1/h2 headings with distinct vertical Y positions
+        const headings = Array.from(mainEl.querySelectorAll<HTMLElement>('h1, h2'));
+        let lastTop = -9999;
+        for (const el of headings) {
+          if (found.length >= 6) break;
+          const text = (el.textContent || '').trim();
+          if (!text || text.length > 36) continue;
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (Math.abs(top - lastTop) < 60) continue; // skip side-by-side headings at same Y
+          lastTop = top;
+          if (!el.id) el.id = `ruler-heading-${found.length}`;
+          found.push({ id: el.id, label: text });
+        }
+      }
+
+      setAutoSections((prev) => {
+        if (
+          prev.length === found.length &&
+          prev.every((p, i) => p.id === found[i].id && p.label === found[i].label)
+        ) {
+          return prev;
+        }
+        return found;
+      });
+    };
+
+    const timer = window.setTimeout(scanSections, 80);
+    const mainEl = document.querySelector('main');
+    const observer = mainEl
+      ? new MutationObserver(() => {
+          scanSections();
+        })
+      : null;
+    if (mainEl && observer) {
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [sections, location.pathname]);
+
+  const effectiveSections = sections && sections.length > 0 ? sections : autoSections;
 
   const items = useMemo(
     () =>
-      sections.map((s) => ({
+      effectiveSections.map((s) => ({
         id: s.id,
         label: s.label.toUpperCase(),
       })),
-    [sections]
+    [effectiveSections]
   );
 
   useEffect(() => {
@@ -66,13 +138,16 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
       const next: Record<string, CharMetrics> = {};
       for (const item of items) {
         box.textContent = '';
-        const spans = item.label.split('').map((ch) => {
+        const chars = item.label.split('');
+        const spans = chars.map((ch) => {
           const sp = document.createElement('span');
           sp.textContent = ch;
           box.appendChild(sp);
           return sp;
         });
-        const adv = spans.map((sp) => Math.max(0.18, sp.getBoundingClientRect().width / 100));
+        const adv = spans.map((sp, i) =>
+          chars[i] === ' ' ? 0.30 : Math.max(0.18, sp.getBoundingClientRect().width / 100)
+        );
         const cum: number[] = [];
         let total = 0;
         for (const w of adv) {
@@ -97,10 +172,14 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     };
   }, [isDesktop, items]);
 
+  useEffect(() => {
+    sectionRefs.current = [];
+  }, [items]);
+
   // 3-Stage ArtCraft Scroll Choreography:
   // 1) Bottom-Right Queue -> 2) Detach onto Vertical Tick Rail (rot: -90deg, riding up with scroll) -> 3) Curved Flip into Top-Right Stack
   useEffect(() => {
-    if (!isDesktop || !metrics || items.length === 0) return;
+    if (!isDesktop) return;
 
     const NAV_H = 56;
     const EDGE_PAD = 12;
@@ -122,6 +201,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     const ARC_PX = 28;
 
     let rafId = 0;
+    let zoomP = 0;
 
     const frame = () => {
       const vw = window.innerWidth;
@@ -130,6 +210,11 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
       const maxScroll = Math.max(1, docH - vh);
       const scrollY = window.scrollY;
       const pct = clamp01(scrollY / maxScroll);
+
+      const targetZoom = railHoverRef.current || draggingRef.current ? 1 : 0;
+      zoomP += (targetZoom - zoomP) * 0.16;
+      if (Math.abs(targetZoom - zoomP) < 0.002) zoomP = targetZoom;
+      const zoomEase = easeInOutCubic(zoomP);
 
       const railTop = NAV_H + EDGE_PAD;
       const railBottom = vh - EDGE_PAD;
@@ -144,11 +229,33 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
         readoutRef.current.textContent = `${String(Math.round(pct * 100)).padStart(3, '0')}%`;
       }
 
+      if (bracketRef.current) {
+        const bTop = railTop + (scrollY / Math.max(1, docH)) * railSpan;
+        const bHeight = Math.max(16, (vh / Math.max(1, docH)) * railSpan);
+        bracketRef.current.style.top = `${bTop.toFixed(1)}px`;
+        bracketRef.current.style.height = `${bHeight.toFixed(1)}px`;
+        bracketRef.current.style.opacity = (zoomEase * 0.9).toFixed(3);
+      }
+
+      if (ghostRef.current) {
+        if (ghostYRef.current !== null && (railHoverRef.current || draggingRef.current)) {
+          ghostRef.current.style.transform = `translate3d(0, ${ghostYRef.current.toFixed(1)}px, 0)`;
+          ghostRef.current.style.opacity = '0.85';
+        } else {
+          ghostRef.current.style.opacity = '0';
+        }
+      }
+
       if (wordmarkRef.current) {
         const heroMorph = clamp01((scrollY - 120) / 220);
         wordmarkRef.current.style.opacity = heroMorph.toFixed(3);
         wordmarkRef.current.style.transform = `translate3d(0, ${((1 - heroMorph) * 14).toFixed(1)}px, 0)`;
         wordmarkRef.current.style.pointerEvents = heroMorph > 0.2 ? 'auto' : 'none';
+      }
+
+      if (!metrics || items.length === 0) {
+        rafId = requestAnimationFrame(frame);
+        return;
       }
 
       const L = (THRESHOLD_PCT / 100) * vh + NAV_H * 0.5;
@@ -161,8 +268,10 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
         const m = metrics[item.label];
         const rideLen = (m?.total ?? 0) * HEADING_PX * RIDING_SCALE;
         const el = document.getElementById(item.id);
-        const anchorDocY = el ? el.getBoundingClientRect().top + scrollY : docH;
-        const bottomDocY = el ? el.getBoundingClientRect().bottom + scrollY : docH;
+        const rect = el ? el.getBoundingClientRect() : null;
+        const anchorDocY = rect ? rect.top + scrollY : docH;
+        const bottomDocY = rect ? rect.bottom + scrollY : docH;
+        const centerDocY = rect ? anchorDocY + rect.height / 2 : docH;
         const v = anchorDocY - scrollY;
         let flipP = clamp01((L + FLIP_ZONE - v) / FLIP_ZONE);
 
@@ -173,7 +282,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
           flipP = Math.max(flipP, clamp01((scrollY - t) / span));
         }
 
-        return { v, rideLen, flipP, detachP: 0, yq: queueBaseY };
+        return { v, rideLen, flipP, detachP: 0, yq: queueBaseY, anchorDocY, centerDocY };
       });
 
       // Compute bottom-up queue slots & detachP (when section approaches bottom queue, it detaches onto vertical rail)
@@ -215,12 +324,28 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
         return { x: railCenterX, y: yChar, rot: -90, scale: RIDING_SCALE, alpha };
       };
 
+      // Compute spaced mapY positions so ruler labels never collide even on short pages
+      const viewportCenter = 56 + (vh - 56) / 2;
+      const isShortPage = docH - vh < 80;
+      const rawMapYs = state.map((st) => {
+        const pctPos = isShortPage
+          ? clamp01(st.centerDocY / Math.max(1, docH))
+          : clamp01((st.centerDocY - viewportCenter) / Math.max(1, maxScroll));
+        return pctPos * railSpan + railTop;
+      });
+      for (let i = 1; i < rawMapYs.length; i++) {
+        if (rawMapYs[i] - rawMapYs[i - 1] < 22) {
+          rawMapYs[i] = Math.min(railBottom - 10, rawMapYs[i - 1] + 22);
+        }
+      }
+
       items.forEach((item, idx) => {
         const m = metrics[item.label];
         const refs = sectionRefs.current[idx];
         if (!m || !refs) return;
 
         const { v, rideLen, flipP, detachP, yq } = state[idx];
+        const mapY = rawMapYs[idx];
         const len = m.adv.length;
         const isHovered = hoveredIdxRef.current === idx;
 
@@ -282,11 +407,22 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
           const ctrlY = (h.y + n.y) / 2;
 
           const inv = 1 - d;
-          const x = inv * inv * h.x + 2 * inv * d * ctrlX + d * d * n.x;
-          const y = inv * inv * h.y + 2 * inv * d * ctrlY + d * d * n.y;
-          const rot = h.rot + (n.rot - h.rot) * d;
-          const scale = h.scale + (n.scale - h.scale) * d;
-          const baseAlpha = h.alpha + (n.alpha - h.alpha) * d;
+          let x = inv * inv * h.x + 2 * inv * d * ctrlX + d * d * n.x;
+          let y = inv * inv * h.y + 2 * inv * d * ctrlY + d * d * n.y;
+          let rot = h.rot + (n.rot - h.rot) * d;
+          let scale = h.scale + (n.scale - h.scale) * d;
+          let baseAlpha = h.alpha + (n.alpha - h.alpha) * d;
+
+          // Blend into full-page ruler map pose when hovering the ruler
+          if (zoomEase > 0.001) {
+            const mapPose = poseHorizontal(m, c, mapY, QUEUE_SCALE, 0.85);
+            x += (mapPose.x - x) * zoomEase;
+            y += (mapPose.y - y) * zoomEase;
+            rot *= 1 - zoomEase;
+            scale += (mapPose.scale - scale) * zoomEase;
+            baseAlpha += (mapPose.alpha - baseAlpha) * zoomEase;
+          }
+
           const alpha = isHovered ? Math.max(baseAlpha, 0.95) : baseAlpha;
 
           span.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
@@ -324,7 +460,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     return () => cancelAnimationFrame(rafId);
   }, [isDesktop, metrics, items]);
 
-  if (!isDesktop || items.length === 0) return null;
+  if (!isDesktop) return null;
 
   const ticks = Array.from({ length: 101 }, (_, i) => i); // minor every 1%, major every 5%
 
@@ -340,8 +476,13 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 56;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+    const elCenterDocY = rect.top + window.scrollY + rect.height / 2;
+    const viewportCenter = 56 + (vh - 56) / 2;
+    const top = Math.max(0, Math.min(maxScroll, elCenterDocY - viewportCenter));
+    window.scrollTo({ top, behavior: 'smooth' });
   };
 
   return (
@@ -349,19 +490,31 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
       {/* Right-Edge Technical Tick Ruler (replaces native browser scrollbar) */}
       <div
         ref={railRef}
+        onPointerEnter={(e) => {
+          window.clearTimeout(leaveTimerRef.current);
+          railHoverRef.current = true;
+          ghostYRef.current = e.clientY;
+        }}
+        onPointerLeave={() => {
+          ghostYRef.current = null;
+          leaveTimerRef.current = window.setTimeout(() => {
+            railHoverRef.current = false;
+          }, 150);
+        }}
         onPointerDown={(e) => {
           draggingRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           scrubToClientY(e.clientY);
         }}
         onPointerMove={(e) => {
+          ghostYRef.current = e.clientY;
           if (draggingRef.current) scrubToClientY(e.clientY);
         }}
         onPointerUp={() => {
           draggingRef.current = false;
         }}
-        title="Click or drag to scroll"
-        className="fixed right-0 top-[68px] bottom-3 z-30 w-14 cursor-ns-resize select-none"
+        title="Hover for section map, click or drag to scroll"
+        className="fixed right-0 top-[68px] bottom-3 z-30 w-16 cursor-ns-resize select-none"
       >
         <div className="relative h-full w-full">
           {ticks.map((t) => {
@@ -389,6 +542,20 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
           })}
         </div>
       </div>
+
+      {/* Shaded Viewport Bracket & Hover Ghost Line */}
+      <div
+        ref={bracketRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed right-0 z-[29] w-14 border-y border-[var(--line-strong)] bg-[var(--ink)]/10"
+        style={{ opacity: 0 }}
+      />
+      <div
+        ref={ghostRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed right-0 top-0 z-30 h-[2px] w-7 bg-[var(--ink-muted)]"
+        style={{ opacity: 0 }}
+      />
 
       {/* Live Scroll Needle + Percentage Readout */}
       <div

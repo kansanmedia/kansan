@@ -2,10 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Building2, Users, Globe, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
-import { OGCard } from '../components/OGCard';
-import { AutoScrollContainer } from '../components/AutoScrollContainer';
+import { ArtCraftEntityCard } from '../components/ArtCraftEntityCard';
 import { OrbitalHeroBackdrop } from '../components/OrbitalHeroBackdrop';
-import { SectionRuler } from '../components/SectionRuler';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import type { HomepageCollectionPayload } from '../types/admin';
@@ -67,11 +65,8 @@ export function Home() {
       });
   }, []);
 
-  const heroTitle = getSettingValue('hero_title', 'Building the Future of Global Enterprise');
-  const heroDescription = getSettingValue(
-    'hero_description',
-    'Kansan Group is a diversified holding company driving innovation and sustainable growth across technology, real estate, and logistics sectors.'
-  );
+  const heroTitle = getSettingValue('hero_title', 'Kansan Group');
+  const heroDescription = getSettingValue('hero_description', '');
   const heroPrimaryLabel = getSettingValue('hero_primary_label', 'Explore Services');
   const heroPrimaryLink = getSettingValue('hero_primary_link', '/services');
   const heroSecondaryLabel = getSettingValue('hero_secondary_label', 'Contact Us');
@@ -92,7 +87,7 @@ export function Home() {
       label: s.title,
     }));
 
-  const renderSectionHeading = (kicker: string, title: string, description: string) => (
+  const renderSectionHeading = (title: string, description: string) => (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -100,10 +95,7 @@ export function Home() {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="mb-12 text-center"
     >
-      <p className="font-mono-tech mb-2.5 text-[11px] font-medium text-[var(--accent)]">
-        {kicker}
-      </p>
-      <h2 className="font-display mb-3 text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+      <h2 className="font-display mb-3 text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
         {title}
       </h2>
       <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
@@ -123,11 +115,11 @@ export function Home() {
         <section
           key={section.id}
           id={sectionAnchor}
+          data-ruler-label={matchedCollection?.collection.section_title || section.title}
           className="border-b border-line bg-[var(--bg)] py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {renderSectionHeading(
-              'Collection',
               matchedCollection?.collection.section_title || section.title,
               matchedCollection?.collection.section_description || 'Custom collection content managed from the admin panel.'
             )}
@@ -136,53 +128,21 @@ export function Home() {
               collectionsLoading ? (
                 <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading section...</div>
               ) : matchedCollection && matchedCollection.items.length > 0 ? (
-                <AutoScrollContainer speed={55}>
-                  {matchedCollection.items.map((item) => (
-                    <div
+                <div className="grid grid-cols-1 border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
+                  {matchedCollection.items.map((item, idx) => (
+                    <ArtCraftEntityCard
                       key={item.id}
-                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-sm text-left sm:w-[300px]"
-                    >
-                      {item.image && (
-                        <div className="relative h-56 w-full overflow-hidden border-b border-line bg-[var(--bg-sunken)]">
-                          <img
-                            src={item.image}
-                            alt={item.title}
-                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                          />
-                        </div>
-                      )}
-                      <div className="flex flex-grow flex-col p-6">
-                        <h3 className="font-display mb-1 text-lg font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
-                          {item.title}
-                        </h3>
-                        {item.subtitle && (
-                          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
-                            {item.subtitle}
-                          </p>
-                        )}
-                        {item.description && (
-                          <p className="mb-5 line-clamp-3 flex-grow text-sm leading-relaxed text-[var(--ink-muted)]">
-                            {item.description}
-                          </p>
-                        )}
-                        {item.link_url && (
-                          <div className="mt-auto border-t border-line pt-4">
-                            <a
-                              href={item.link_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="font-mono-tech inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-                            >
-                              Learn more <ArrowRight className="h-3.5 w-3.5" />
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                      index={idx}
+                      category={matchedCollection.collection.item_label_singular || 'ITEM'}
+                      subtitle={item.subtitle || undefined}
+                      title={item.title}
+                      description={item.description || undefined}
+                      image={item.image || undefined}
+                      websiteUrl={item.link_url || undefined}
+                      ctaLabel={`EXPLORE ${item.title.toUpperCase()}`}
+                    />
                   ))}
-                </AutoScrollContainer>
+                </div>
               ) : (
                 <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                   No items found for this section yet.
@@ -202,7 +162,6 @@ export function Home() {
             id={sectionAnchor}
             className="relative flex min-h-[calc(100vh-56px)] items-center overflow-hidden border-b border-line bg-[var(--bg)]"
           >
-            {/* ArtCraft-inspired concentric orbital radar with orbiting subsidiaries & clients */}
             <OrbitalHeroBackdrop subsidiaries={subsidiaries} clients={clients} />
 
             <div className="relative z-20 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8">
@@ -220,9 +179,11 @@ export function Home() {
                   {heroTitle}
                 </h1>
 
-                <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
-                  {heroDescription}
-                </p>
+                {heroDescription && (
+                  <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
+                    {heroDescription}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -238,14 +199,6 @@ export function Home() {
                   >
                     {heroSecondaryLabel}
                   </Link>
-                </div>
-
-                <div className="font-mono-tech mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] text-[var(--ink-faint)]">
-                  <span>ENTERPRISE SOLUTIONS</span>
-                  <span>·</span>
-                  <span>GLOBAL OPERATIONS</span>
-                  <span>·</span>
-                  <span>STRATEGIC GROWTH</span>
                 </div>
               </motion.div>
             </div>
@@ -280,6 +233,7 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
+            data-ruler-label={section.title}
             className="border-b border-line bg-[var(--bg-raised)]"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -289,7 +243,7 @@ export function Home() {
                     key={i}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
+                    viewport={{ once: false, amount: 0.3 }}
                     transition={{ duration: 0.4, delay: i * 0.06 }}
                     className="flex flex-col items-center px-5 py-9 text-center transition-colors hover:bg-[var(--bg)]"
                   >
@@ -313,11 +267,11 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
+            data-ruler-label={section.title}
             className="border-b border-line bg-[var(--bg)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               {renderSectionHeading(
-                '01 // Capabilities',
                 section.title,
                 'Delivering excellence across multiple industries through our specialized divisions.'
               )}
@@ -332,50 +286,33 @@ export function Home() {
               ) : servicesLoading ? (
                 <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading services...</div>
               ) : services.length > 0 ? (
-                <AutoScrollContainer speed={60}>
-                  {services.map((service: any) => (
-                    <Link
-                      key={service.id}
-                      to={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
-                      className="corporate-card group flex w-[280px] flex-shrink-0 flex-col overflow-hidden rounded-sm text-left sm:w-[320px]"
-                    >
-                      {service.image && (
-                        <div className="relative h-44 w-full overflow-hidden border-b border-line bg-[var(--bg-sunken)]">
-                          <img
-                            src={service.image}
-                            alt={service.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        </div>
-                      )}
-
-                      <div className="flex flex-grow flex-col p-6">
-                        <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
-                          {service.title}
-                        </h3>
-                        <p className="mb-6 line-clamp-3 flex-grow text-sm leading-relaxed text-[var(--ink-muted)]">
-                          {service.description}
-                        </p>
-
-                        <div className="mt-auto">
-                          {service.price_type && service.price_type !== 'Contact Us' && (
-                            <div className="font-mono-tech mb-4 inline-flex w-fit items-center rounded-xs border border-line bg-[var(--bg)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)]">
-                              {service.price_currency} {service.price_amount}
-                              <span className="ml-1 font-normal opacity-80">
-                                {service.price_type === 'Monthly' ? '/ mo' : service.price_type === 'Yearly' ? '/ yr' : ''}
-                              </span>
-                            </div>
-                          )}
-
-                          <div className="font-mono-tech flex items-center justify-between border-t border-line pt-4 text-xs font-semibold text-[var(--ink)] group-hover:text-[var(--accent)]">
-                            <span>Contact Us</span>
-                            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </AutoScrollContainer>
+                <div className="grid grid-cols-1 border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
+                  {services.map((service: any, idx: number) => {
+                    const priceTag =
+                      service.price_type && service.price_type !== 'Contact Us'
+                        ? `${service.price_currency} ${service.price_amount}${
+                            service.price_type === 'Monthly'
+                              ? ' / MO'
+                              : service.price_type === 'Yearly'
+                                ? ' / YR'
+                                : ''
+                          }`
+                        : 'CUSTOM QUOTE';
+                    return (
+                      <ArtCraftEntityCard
+                        key={service.id}
+                        index={idx}
+                        category="SERVICE"
+                        title={service.title}
+                        description={service.description}
+                        image={service.image}
+                        internalTo={`/contact?subject=${encodeURIComponent('Inquiry: ' + service.title)}`}
+                        tags={[priceTag, 'ENTERPRISE']}
+                        ctaLabel="INQUIRE NOW"
+                      />
+                    );
+                  })}
+                </div>
               ) : (
                 <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                   No services found. Add some from the admin panel.
@@ -390,11 +327,11 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
+            data-ruler-label={section.title}
             className="border-b border-line bg-[var(--bg-raised)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               {renderSectionHeading(
-                '02 // Selected Work',
                 section.title,
                 'A glimpse into our successful projects and partnerships.'
               )}
@@ -403,34 +340,22 @@ export function Home() {
                 portfoliosLoading ? (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading portfolio...</div>
                 ) : portfolios.length > 0 ? (
-                  <AutoScrollContainer speed={80}>
-                    {portfolios.map((portfolio: any) => (
-                      <div key={portfolio.id} className="w-72 flex-shrink-0 text-left">
-                        {portfolio.website_url ? (
-                          <OGCard
-                            url={portfolio.website_url}
-                            label={portfolio.title}
-                            fallbackDescription={portfolio.description}
-                            fallbackImage={portfolio.image}
-                          />
-                        ) : (
-                          <div className="corporate-card h-full overflow-hidden rounded-sm">
-                            {portfolio.image && (
-                              <img src={portfolio.image} alt={portfolio.title} className="h-36 w-full border-b border-line object-cover" />
-                            )}
-                            <div className="p-5">
-                              <h3 className="font-display mb-1.5 text-lg font-bold text-[var(--ink)]">
-                                {portfolio.title}
-                              </h3>
-                              <p className="line-clamp-2 text-sm text-[var(--ink-muted)]">
-                                {portfolio.description}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                  <div className="grid grid-cols-1 border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
+                    {portfolios.map((portfolio: any, idx: number) => (
+                      <ArtCraftEntityCard
+                        key={portfolio.id}
+                        index={idx}
+                        category="PORTFOLIO"
+                        subtitle={portfolio.client_name || undefined}
+                        title={portfolio.title}
+                        description={portfolio.description}
+                        image={portfolio.image}
+                        websiteUrl={portfolio.website_url}
+                        internalTo={!portfolio.website_url ? `/portfolio#${portfolio.slug}` : undefined}
+                        tags={['CASE STUDY']}
+                      />
                     ))}
-                  </AutoScrollContainer>
+                  </div>
                 ) : (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No portfolio items found. Add some from the admin panel.
@@ -446,11 +371,11 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
+            data-ruler-label={section.title}
             className="border-b border-line bg-[var(--bg)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               {renderSectionHeading(
-                '03 // Ecosystem',
                 section.title,
                 'The diverse companies that make up the Kansan Group.'
               )}
@@ -459,32 +384,21 @@ export function Home() {
                 subsidiariesLoading ? (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading subsidiaries...</div>
                 ) : subsidiaries.length > 0 ? (
-                  <AutoScrollContainer speed={70}>
-                    {subsidiaries.map((sub: any) => (
-                      <div key={sub.id} className="w-72 flex-shrink-0 text-left">
-                        {sub.website_url ? (
-                          <OGCard
-                            url={sub.website_url}
-                            label={sub.name}
-                            fallbackDescription={sub.description}
-                            fallbackImage={sub.logo}
-                          />
-                        ) : (
-                          <div className="corporate-card flex h-full flex-col items-center rounded-sm p-6 text-center">
-                            {sub.logo && (
-                              <img src={sub.logo} alt={sub.name} className="mb-5 h-14 object-contain" />
-                            )}
-                            <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)]">
-                              {sub.name}
-                            </h3>
-                            <p className="line-clamp-3 text-sm text-[var(--ink-muted)]">
-                              {sub.description}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                  <div className="grid grid-cols-1 border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
+                    {subsidiaries.map((sub: any, idx: number) => (
+                      <ArtCraftEntityCard
+                        key={sub.id}
+                        index={idx}
+                        category="SUBSIDIARY"
+                        title={sub.name}
+                        description={sub.description}
+                        logo={sub.logo}
+                        websiteUrl={sub.website_url}
+                        internalTo={!sub.website_url ? '/subsidiaries' : undefined}
+                        tags={['KANSAN GROUP', 'ACTIVE']}
+                      />
                     ))}
-                  </AutoScrollContainer>
+                  </div>
                 ) : (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No subsidiaries found. Add some from the admin panel.
@@ -500,11 +414,11 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
+            data-ruler-label={section.title}
             className="border-b border-line bg-[var(--bg-raised)] py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               {renderSectionHeading(
-                '04 // Partnerships',
                 section.title,
                 'Trusted by industry leaders worldwide.'
               )}
@@ -513,38 +427,21 @@ export function Home() {
                 clientsLoading ? (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">Loading clients...</div>
                 ) : clients.length > 0 ? (
-                  <AutoScrollContainer speed={50}>
-                    {clients.map((client: any) => (
-                      <div key={client.id} className="w-72 flex-shrink-0 text-left">
-                        {client.website_url ? (
-                          <OGCard
-                            url={client.website_url}
-                            label={client.name}
-                            fallbackDescription={client.testimonial}
-                            fallbackImage={client.logo}
-                          />
-                        ) : (
-                          <div className="corporate-card flex h-full flex-col items-center rounded-sm p-6 text-center">
-                            {client.logo ? (
-                              <img src={client.logo} alt={client.name} className="mb-5 h-14 object-contain" />
-                            ) : (
-                              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-lg font-bold text-[var(--accent)]">
-                                {client.name.charAt(0)}
-                              </div>
-                            )}
-                            <h3 className="font-display mb-2 text-lg font-bold text-[var(--ink)]">
-                              {client.name}
-                            </h3>
-                            {client.testimonial && (
-                              <p className="line-clamp-2 text-sm italic text-[var(--ink-muted)]">
-                                "{client.testimonial}"
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                  <div className="grid grid-cols-1 border-t border-l border-line sm:grid-cols-2 lg:grid-cols-4">
+                    {clients.map((client: any, idx: number) => (
+                      <ArtCraftEntityCard
+                        key={client.id}
+                        index={idx}
+                        category="CLIENT PARTNER"
+                        title={client.name}
+                        description={client.testimonial ? `"${client.testimonial}"` : undefined}
+                        logo={client.logo}
+                        websiteUrl={client.website_url}
+                        internalTo={!client.website_url ? '/clients' : undefined}
+                        tags={['PARTNER']}
+                      />
                     ))}
-                  </AutoScrollContainer>
+                  </div>
                 ) : (
                   <div className="py-12 text-center text-sm text-[var(--ink-muted)]">
                     No clients featured yet.
@@ -583,10 +480,7 @@ export function Home() {
           </div>
         </div>
       ) : enabledSections.length > 0 ? (
-        <>
-          {enabledSections.map((section) => renderSection(section))}
-          <SectionRuler sections={rulerItems} />
-        </>
+        <>{enabledSections.map((section) => renderSection(section))}</>
       ) : (
         <div className="py-32 text-center text-sm text-[var(--ink-muted)]">
           Homepage content is being configured. Please check back soon.

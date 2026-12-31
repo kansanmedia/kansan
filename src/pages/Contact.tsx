@@ -16,24 +16,20 @@ export function Contact() {
     return settings![key];
   };
 
-  const footerAddress = getSettingValue(
-    'footer_address',
-    '123 Corporate Blvd, Suite 500\nBusiness District, NY 10001\nUnited States'
-  );
-  const footerPhone = getSettingValue('footer_phone', '+1 (555) 123-4567\nMon-Fri, 9am-6pm EST');
-  const footerEmail = getSettingValue('footer_email', 'info@kansangroup.com\nsupport@kansangroup.com');
+  const footerAddress = getSettingValue('footer_address', '');
+  const footerPhone = getSettingValue('footer_phone', '');
+  const footerEmail = getSettingValue('footer_email', '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     const phoneLines = footerPhone.split('\n');
-    let phoneNumber = phoneLines[0].replace(/[^\d+]/g, '');
+    const phoneNumber = phoneLines[0].replace(/[^\d]/g, '');
 
     if (!phoneNumber) {
-      phoneNumber = '918002935124';
+      setStatus('error');
+      return;
     }
-
-    phoneNumber = phoneNumber.replace('+', '');
 
     const messageText = `🚀 *New Inquiry via Website* 🚀\n\n👤 *Name:* ${formData.name}\n📧 *Email:* ${formData.email}\n📌 *Subject:* ${formData.subject}\n\n💬 *Message:*\n${formData.message}\n\n_Sent from Kansan Group Website_`;
 
@@ -55,9 +51,6 @@ export function Contact() {
           transition={{ duration: 0.45 }}
           className="mb-14 border-b border-line pb-10 text-center"
         >
-          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
-            01 // Reach Out
-          </p>
           <h1 className="font-display mb-4 text-3xl font-extrabold text-[var(--ink)] sm:text-5xl">
             Contact Us
           </h1>

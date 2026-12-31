@@ -110,19 +110,12 @@ export function Navbar() {
 
           <div className="hidden items-center gap-2 lg:flex">
             <ThemeToggle className="rounded-xs border-line bg-transparent" />
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <Link
                 to="/admin"
                 className="font-mono-tech btn-invert rounded-xs px-3.5 py-2 text-[11px] font-semibold"
               >
                 Admin Panel
-              </Link>
-            ) : (
-              <Link
-                to="/contact"
-                className="font-mono-tech btn-invert rounded-xs px-3.5 py-2 text-[11px] font-semibold"
-              >
-                Get Started
               </Link>
             )}
           </div>
@@ -162,13 +155,15 @@ export function Navbar() {
                 </Link>
               );
             })}
-            <Link
-              to={isAuthenticated ? '/admin' : '/contact'}
-              onClick={() => setIsOpen(false)}
-              className="font-mono-tech btn-invert mt-3 block rounded-xs px-3 py-2.5 text-center text-xs font-semibold"
-            >
-              {isAuthenticated ? 'Admin Panel' : 'Get Started'}
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/admin"
+                onClick={() => setIsOpen(false)}
+                className="font-mono-tech btn-invert mt-3 block rounded-xs px-3 py-2.5 text-center text-xs font-semibold"
+              >
+                Admin Panel
+              </Link>
+            )}
           </div>
         </div>
       )}

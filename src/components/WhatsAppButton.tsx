@@ -1,3 +1,5 @@
+import { useSettings } from '../hooks/useSettings';
+
 type WhatsAppIconProps = {
   className?: string;
 };
@@ -11,9 +13,14 @@ export function WhatsAppIcon({ className = 'h-6 w-6' }: WhatsAppIconProps) {
 }
 
 export function WhatsAppButton() {
+  const { settings } = useSettings();
+  const rawPhone = (settings?.footer_phone || '').split('\n')[0].replace(/[^\d]/g, '');
+
+  if (!rawPhone) return null;
+
   return (
     <a
-      href="https://wa.me/15551234567"
+      href={`https://wa.me/${rawPhone}`}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-950/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-500"
