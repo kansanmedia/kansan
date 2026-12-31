@@ -927,7 +927,7 @@ export function Robot3DHero({
       };
     };
 
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
@@ -955,10 +955,10 @@ export function Robot3DHero({
 
       const ropeGap = 118; // tight realistic tether length!
       const logoCenterOffset = 0;
+      const offscreenLeftShift = -(w * 0.72 + logoHalfWRef.current + 180);
 
       if (!initialized) {
-        const startShift = -w * 0.46;
-        posX = w * 0.5 + logoHalfWRef.current + ropeGap + startShift;
+        posX = w * 0.5 + logoHalfWRef.current + ropeGap + offscreenLeftShift;
         posY = h * 0.45;
         targetX = w * 0.16;
         targetY = h * 0.58;
@@ -966,14 +966,14 @@ export function Robot3DHero({
       }
 
       if (p === 'pulling') {
-        const raw = Math.min(1, (now - pullStart) / 4200);
-        const eased = easeOutCubic(raw);
-        const shift = -w * 0.46 * (1 - eased);
+        const raw = Math.min(1, (now - pullStart) / 8200);
+        const eased = easeInOutSine(raw);
+        const shift = offscreenLeftShift * (1 - eased);
         if (logoEl) {
           logoEl.style.transform = `translateX(${shift.toFixed(1)}px)`;
         }
         posX = w * 0.5 + logoHalfWRef.current + ropeGap + shift;
-        posY = h * 0.44 + Math.sin(now * 0.002) * 8;
+        posY = h * 0.44 + Math.sin(now * 0.0014) * 10;
       } else {
         if (logoEl) {
           logoEl.style.transform = `translateX(${logoCenterOffset}px)`;
@@ -1077,7 +1077,7 @@ export function Robot3DHero({
 
     let timer: number | undefined;
     if (phase === 'pulling') {
-      timer = window.setTimeout(() => setPhase('to-wall'), 4200);
+      timer = window.setTimeout(() => setPhase('to-wall'), 8200);
     } else if (phase === 'to-wall') {
       timer = window.setTimeout(() => setPhase('leaning'), 1900);
     } else if (phase === 'leaning') {
