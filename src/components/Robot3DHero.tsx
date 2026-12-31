@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-type Phase = 'pulling' | 'to-wall' | 'leaning' | 'destroying' | 'fetching';
+type Phase = 'pulling' | 'untying' | 'to-wall' | 'leaning' | 'destroying' | 'fetching';
 
 interface Robot3DHeroProps {
   logoUrl?: string;
@@ -600,10 +600,12 @@ function HumanAstronautCanvas({
   phase,
   hovered,
   cursorOffset,
+  handWorldRef,
 }: {
   phase: Phase;
   hovered: boolean;
   cursorOffset: { x: number; y: number };
+  handWorldRef: React.MutableRefObject<{ x: number; y: number; ok: boolean }>;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<Phase>(phase);
@@ -688,6 +690,8 @@ function HumanAstronautCanvas({
     const damp = (curr: number, target: number, speed: number, dt: number) =>
       THREE.MathUtils.lerp(curr, target, 1 - Math.exp(-speed * dt));
 
+    const tmpHandPos = new THREE.Vector3();
+
     const animate = () => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
@@ -701,39 +705,58 @@ function HumanAstronautCanvas({
       const tMatR = rig.thrusterR.material as THREE.MeshBasicMaterial;
 
       // Subtle organic breathing expanding torso
-      const breath = Math.sin(t * 2.1);
+      const breath = Math.sin(t * 1.4);
       rig.torsoGroup.scale.set(1 + breath * 0.012, 1 + breath * 0.01, 1 + breath * 0.016);
 
       if (p === 'pulling') {
-        // Real zero-G swimming haul: slow serene tilt & flutter kicks
-        const swim = t * 1.35;
+        // Ultra-slow serene zero-G swimming haul
+        const swim = t * 0.85;
         const tug = Math.sin(swim);
         const lag = Math.sin(swim - 0.7);
 
-        rig.root.rotation.y = damp(rig.root.rotation.y, Math.PI * 0.44, 5, dt);
-        rig.root.rotation.z = damp(rig.root.rotation.z, -0.88 + tug * 0.08, 6, dt); // strong tilted zero-G swim!
-        rig.root.rotation.x = damp(rig.root.rotation.x, 0.16 + Math.cos(swim) * 0.06, 5, dt);
-        rig.root.position.y = damp(rig.root.position.y, 0.06 + Math.sin(swim * 0.9) * 0.12, 6, dt);
+        rig.root.rotation.y = damp(rig.root.rotation.y, Math.PI * 0.44, 3.2, dt);
+        rig.root.rotation.z = damp(rig.root.rotation.z, -0.86 + tug * 0.07, 3.5, dt);
+        rig.root.rotation.x = damp(rig.root.rotation.x, 0.14 + Math.cos(swim) * 0.05, 3.2, dt);
+        rig.root.position.y = damp(rig.root.position.y, 0.06 + Math.sin(swim * 0.85) * 0.1, 3.5, dt);
 
-        rig.armL.rotation.x = damp(rig.armL.rotation.x, 0.72 + tug * 0.18, 7, dt);
-        rig.armL.rotation.z = damp(rig.armL.rotation.z, -0.25 + lag * 0.1, 7, dt);
-        rig.forearmL.rotation.x = damp(rig.forearmL.rotation.x, -0.42 + lag * 0.16, 8, dt);
+        // Arms reach BACK holding the glowing rope directly in the left glove!
+        rig.armL.rotation.x = damp(rig.armL.rotation.x, 0.92 + tug * 0.12, 4.5, dt);
+        rig.armL.rotation.z = damp(rig.armL.rotation.z, -0.18 + lag * 0.06, 4.5, dt);
+        rig.forearmL.rotation.x = damp(rig.forearmL.rotation.x, -0.35 + lag * 0.12, 5, dt);
 
-        rig.armR.rotation.x = damp(rig.armR.rotation.x, 0.68 - tug * 0.16, 7, dt);
-        rig.armR.rotation.z = damp(rig.armR.rotation.z, 0.25 - lag * 0.1, 7, dt);
-        rig.forearmR.rotation.x = damp(rig.forearmR.rotation.x, -0.38 - lag * 0.14, 8, dt);
+        rig.armR.rotation.x = damp(rig.armR.rotation.x, 0.72 - tug * 0.12, 4.5, dt);
+        rig.armR.rotation.z = damp(rig.armR.rotation.z, 0.22 - lag * 0.06, 4.5, dt);
+        rig.forearmR.rotation.x = damp(rig.forearmR.rotation.x, -0.36 - lag * 0.1, 5, dt);
 
-        rig.legL.rotation.x = damp(rig.legL.rotation.x, tug * 0.34, 7, dt);
-        rig.shinL.rotation.x = damp(rig.shinL.rotation.x, 0.34 + Math.max(0, -lag) * 0.36, 8, dt);
-        rig.legR.rotation.x = damp(rig.legR.rotation.x, -tug * 0.34, 7, dt);
-        rig.shinR.rotation.x = damp(rig.shinR.rotation.x, 0.34 + Math.max(0, lag) * 0.36, 8, dt);
+        rig.legL.rotation.x = damp(rig.legL.rotation.x, tug * 0.3, 4.5, dt);
+        rig.shinL.rotation.x = damp(rig.shinL.rotation.x, 0.34 + Math.max(0, -lag) * 0.32, 5, dt);
+        rig.legR.rotation.x = damp(rig.legR.rotation.x, -tug * 0.3, 4.5, dt);
+        rig.shinR.rotation.x = damp(rig.shinR.rotation.x, 0.34 + Math.max(0, lag) * 0.32, 5, dt);
 
-        rig.head.rotation.x = damp(rig.head.rotation.x, -0.24, 5, dt);
-        rig.head.rotation.y = damp(rig.head.rotation.y, 0.16, 5, dt);
-        rig.head.rotation.z = damp(rig.head.rotation.z, tug * 0.05, 5, dt);
+        rig.head.rotation.x = damp(rig.head.rotation.x, -0.22, 3.5, dt);
+        rig.head.rotation.y = damp(rig.head.rotation.y, 0.16, 3.5, dt);
+        rig.head.rotation.z = damp(rig.head.rotation.z, tug * 0.04, 3.5, dt);
 
-        tMatL.opacity = damp(tMatL.opacity, 0.8 + Math.sin(t * 24) * 0.14, 14, dt);
-        tMatR.opacity = damp(tMatR.opacity, 0.8 + Math.cos(t * 24) * 0.14, 14, dt);
+        tMatL.opacity = damp(tMatL.opacity, 0.75 + Math.sin(t * 16) * 0.12, 10, dt);
+        tMatR.opacity = damp(tMatR.opacity, 0.75 + Math.cos(t * 16) * 0.12, 10, dt);
+      } else if (p === 'untying') {
+        // Turns gently back toward logo & unties the glowing knot with left hand
+        rig.root.rotation.y = damp(rig.root.rotation.y, -Math.PI * 0.16, 3.2, dt);
+        rig.root.rotation.z = damp(rig.root.rotation.z, -0.38, 3.2, dt);
+        rig.root.rotation.x = damp(rig.root.rotation.x, 0.06, 3.2, dt);
+        rig.root.position.y = damp(rig.root.position.y, 0.04, 3.2, dt);
+
+        rig.armL.rotation.x = damp(rig.armL.rotation.x, 1.05 + Math.sin(t * 3.5) * 0.12, 5, dt);
+        rig.armL.rotation.z = damp(rig.armL.rotation.z, -0.25, 5, dt);
+        rig.forearmL.rotation.x = damp(rig.forearmL.rotation.x, -0.4 + Math.cos(t * 3.5) * 0.18, 5, dt);
+
+        rig.armR.rotation.x = damp(rig.armR.rotation.x, 0.18, 4, dt);
+        rig.armR.rotation.z = damp(rig.armR.rotation.z, 0.85, 4, dt);
+        rig.forearmR.rotation.x = damp(rig.forearmR.rotation.x, -0.24, 4, dt);
+
+        rig.head.rotation.y = damp(rig.head.rotation.y, -0.22, 4, dt);
+        tMatL.opacity = damp(tMatL.opacity, 0.2, 6, dt);
+        tMatR.opacity = damp(tMatR.opacity, 0.2, 6, dt);
       } else if (p === 'to-wall') {
         rig.root.rotation.y = damp(rig.root.rotation.y, -Math.PI * 0.22, 4, dt);
         rig.root.rotation.z = damp(rig.root.rotation.z, 0.22 + Math.sin(t * 1.8) * 0.08, 4, dt);
@@ -758,19 +781,19 @@ function HumanAstronautCanvas({
         tMatL.opacity = damp(tMatL.opacity, 0.42, 7, dt);
         tMatR.opacity = damp(tMatR.opacity, 0.42, 7, dt);
       } else if (p === 'leaning') {
-        // Ultra-calm dreamy tilted zero-G spacewalk posture
-        const float = Math.sin(t * 0.45);
-        const targetY = Math.PI * 0.16 + Math.sin(t * 0.15) * 0.55 + c.x * 0.38;
-        const targetX = 0.18 + c.y * 0.14 + Math.cos(t * 0.18) * 0.1;
-        const baseTilt = -0.62; // ~36 deg diagonal space-floating tilt!
+        // Ultra-slow dreamy tilted zero-G spacewalk posture
+        const float = Math.sin(t * 0.28);
+        const targetY = Math.PI * 0.16 + Math.sin(t * 0.1) * 0.5 + c.x * 0.36;
+        const targetX = 0.18 + c.y * 0.12 + Math.cos(t * 0.12) * 0.08;
+        const baseTilt = -0.62;
 
-        rig.root.rotation.y = damp(rig.root.rotation.y, targetY, 2.0, dt);
-        rig.root.rotation.x = damp(rig.root.rotation.x, targetX, 2.0, dt);
-        rig.root.rotation.z = damp(rig.root.rotation.z, baseTilt + Math.sin(t * 0.2) * 0.22 + float * 0.06, 1.8, dt);
-        rig.root.position.y = damp(rig.root.position.y, float * 0.08, 2.0, dt);
+        rig.root.rotation.y = damp(rig.root.rotation.y, targetY, 1.4, dt);
+        rig.root.rotation.x = damp(rig.root.rotation.x, targetX, 1.4, dt);
+        rig.root.rotation.z = damp(rig.root.rotation.z, baseTilt + Math.sin(t * 0.14) * 0.2 + float * 0.05, 1.3, dt);
+        rig.root.position.y = damp(rig.root.position.y, float * 0.08, 1.5, dt);
 
         if (isHov) {
-          const wave = Math.sin(t * 4.2);
+          const wave = Math.sin(t * 2.8);
           rig.armR.rotation.x = damp(rig.armR.rotation.x, -0.22, 7, dt);
           rig.armR.rotation.z = damp(rig.armR.rotation.z, 2.25 + wave * 0.22, 8, dt);
           rig.forearmR.rotation.x = damp(rig.forearmR.rotation.x, -0.18, 8, dt);
@@ -820,6 +843,18 @@ function HumanAstronautCanvas({
         tMatR.opacity = damp(tMatR.opacity, 0.9, 12, dt);
       }
 
+      // Project actual 3D glove world position -> screen coordinates so rope stays IN the Astronaut's hand!
+      rig.root.updateMatrixWorld(true);
+      tmpHandPos.set(0, -0.58, 0.02);
+      rig.forearmL.localToWorld(tmpHandPos);
+      tmpHandPos.project(camera);
+      const rect = renderer.domElement.getBoundingClientRect();
+      handWorldRef.current = {
+        x: rect.left + (tmpHandPos.x * 0.5 + 0.5) * rect.width,
+        y: rect.top + (-tmpHandPos.y * 0.5 + 0.5) * rect.height,
+        ok: true,
+      };
+
       renderer.render(scene, camera);
     };
     animate();
@@ -855,6 +890,8 @@ export function Robot3DHero({
   const ropeStartRef = useRef<SVGCircleElement>(null);
   const ropeEndRef = useRef<SVGCircleElement>(null);
   const ropePingRef = useRef<SVGCircleElement>(null);
+  const ropeSvgRef = useRef<SVGSVGElement>(null);
+  const handWorldRef = useRef<{ x: number; y: number; ok: boolean }>({ x: 0, y: 0, ok: false });
   const logoHalfWRef = useRef(210);
   const phaseStateRef = useRef<Phase>('pulling');
   const [hovered, setHovered] = useState(false);
@@ -945,6 +982,7 @@ export function Robot3DHero({
 
       if (p !== prevPhase) {
         if (p === 'pulling') pullStart = now;
+        if (p === 'untying') pullStart = now;
         if (p === 'to-wall' || p === 'leaning') {
           const wp = pickRandomWaypoint(w, h, posX, posY);
           targetX = wp.x;
@@ -953,7 +991,7 @@ export function Robot3DHero({
         prevPhase = p;
       }
 
-      const ropeGap = 118; // tight realistic tether length!
+      const ropeGap = 112; // tight realistic tether length right at gloved hand reach!
       const logoCenterOffset = 0;
       const offscreenLeftShift = -(w * 0.72 + logoHalfWRef.current + 180);
 
@@ -966,33 +1004,37 @@ export function Robot3DHero({
       }
 
       if (p === 'pulling') {
-        const raw = Math.min(1, (now - pullStart) / 8200);
+        const raw = Math.min(1, (now - pullStart) / 10500);
         const eased = easeInOutSine(raw);
         const shift = offscreenLeftShift * (1 - eased);
         if (logoEl) {
           logoEl.style.transform = `translateX(${shift.toFixed(1)}px)`;
         }
         posX = w * 0.5 + logoHalfWRef.current + ropeGap + shift;
-        posY = h * 0.5 + Math.sin(now * 0.0014) * 10;
+        posY = h * 0.5 + Math.sin(now * 0.001) * 9;
       } else {
         if (logoEl) {
           logoEl.style.transform = `translateX(${logoCenterOffset}px)`;
         }
-        if (p === 'to-wall' || p === 'leaning') {
+        if (p === 'untying') {
+          // Stay close to logo knot while untying gently
+          posX = damp(posX, w * 0.5 + logoHalfWRef.current + 96, 2.2, dt);
+          posY = damp(posY, h * 0.5 + 4, 2.2, dt);
+        } else if (p === 'to-wall' || p === 'leaning') {
           const dist = Math.hypot(targetX - posX, targetY - posY);
           if (dist < 42) {
             const wp = pickRandomWaypoint(w, h, posX, posY);
             targetX = wp.x;
             targetY = wp.y;
           }
-          // Ultra-calm organic zero-G floating drift
-          posX = damp(posX, targetX, p === 'to-wall' ? 0.45 : 0.2, dt);
-          posY = damp(posY, targetY, p === 'to-wall' ? 0.45 : 0.2, dt);
+          // Ultra-slow serene zero-G floating drift
+          posX = damp(posX, targetX, p === 'to-wall' ? 0.3 : 0.11, dt);
+          posY = damp(posY, targetY, p === 'to-wall' ? 0.3 : 0.11, dt);
         } else if (p === 'destroying') {
           // Hold exact position while reacting to shatter
         } else if (p === 'fetching') {
-          posX = damp(posX, -220, 0.9, dt);
-          posY = damp(posY, h * 0.5, 0.85, dt);
+          posX = damp(posX, -220, 0.55, dt);
+          posY = damp(posY, h * 0.5, 0.55, dt);
         }
       }
 
@@ -1009,25 +1051,43 @@ export function Robot3DHero({
       stage.style.transform = `translate(-50%, -50%) scale(${nextScale.toFixed(3)})`;
       stage.style.opacity = String(targetOpacity.toFixed(3));
 
-      // Dynamically weld the glowing tether SVG from live logo right edge -> live Astronaut waist/backpack
-      if (p === 'pulling' && logoEl && ropePathRef.current && ropeStartRef.current && ropeEndRef.current && ropePingRef.current) {
+      // Dynamically lock the glowing rope from the TIED knot inside logo edge -> Astronaut's REAL 3D glove!
+      if ((p === 'pulling' || p === 'untying') && logoEl && ropePathRef.current && ropeStartRef.current && ropeEndRef.current && ropePingRef.current) {
         const wrapRect = wrap.getBoundingClientRect();
         const logoRect = logoEl.getBoundingClientRect();
         const stageRect = stage.getBoundingClientRect();
-        const x1 = logoRect.right - wrapRect.left - 8;
-        const y1 = logoRect.top + logoRect.height * 0.5 - wrapRect.top;
-        const x2 = stageRect.left + stageRect.width * 0.45 - wrapRect.left;
-        const y2 = stageRect.top + stageRect.height * 0.51 - wrapRect.top;
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2 + 10;
+        const untieT = p === 'untying' ? Math.min(1, (now - pullStart) / 1900) : 0;
 
-        ropePathRef.current.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        // Knot tied directly onto the right edge of the logo's last letter ('N')
+        const knotX = logoRect.right - wrapRect.left - 14;
+        const knotY = logoRect.top + logoRect.height * 0.5 - wrapRect.top;
+
+        // Hand position projected live from Three.js 3D glove!
+        const hx = handWorldRef.current.ok
+          ? handWorldRef.current.x - wrapRect.left
+          : stageRect.left + stageRect.width * 0.42 - wrapRect.left;
+        const hy = handWorldRef.current.ok
+          ? handWorldRef.current.y - wrapRect.top
+          : stageRect.top + stageRect.height * 0.48 - wrapRect.top;
+
+        // During untying, rope detaches from knot, curls slack downward, and pulls back to hand!
+        const x1 = knotX + (hx - knotX) * Math.pow(untieT, 1.4);
+        const y1 = knotY + (hy - knotY) * Math.pow(untieT, 1.4) + Math.sin(untieT * Math.PI) * 34;
+        const sag = p === 'untying' ? 12 + Math.sin(untieT * Math.PI) * 58 : 8 + Math.sin(now * 0.002) * 4;
+        const mx = (x1 + hx) / 2;
+        const my = (y1 + hy) / 2 + sag;
+
+        if (ropeSvgRef.current) {
+          ropeSvgRef.current.style.opacity = String((1 - Math.pow(untieT, 2)).toFixed(2));
+        }
+
+        ropePathRef.current.setAttribute('d', `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`);
         ropeStartRef.current.setAttribute('cx', x1.toFixed(1));
         ropeStartRef.current.setAttribute('cy', y1.toFixed(1));
-        ropeEndRef.current.setAttribute('cx', x2.toFixed(1));
-        ropeEndRef.current.setAttribute('cy', y2.toFixed(1));
-        ropePingRef.current.setAttribute('cx', x2.toFixed(1));
-        ropePingRef.current.setAttribute('cy', y2.toFixed(1));
+        ropeEndRef.current.setAttribute('cx', hx.toFixed(1));
+        ropeEndRef.current.setAttribute('cy', hy.toFixed(1));
+        ropePingRef.current.setAttribute('cx', hx.toFixed(1));
+        ropePingRef.current.setAttribute('cy', hy.toFixed(1));
       }
     };
 
@@ -1077,7 +1137,9 @@ export function Robot3DHero({
 
     let timer: number | undefined;
     if (phase === 'pulling') {
-      timer = window.setTimeout(() => setPhase('to-wall'), 8200);
+      timer = window.setTimeout(() => setPhase('untying'), 10500);
+    } else if (phase === 'untying') {
+      timer = window.setTimeout(() => setPhase('to-wall'), 1900);
     } else if (phase === 'to-wall') {
       timer = window.setTimeout(() => setPhase('leaning'), 1900);
     } else if (phase === 'leaning') {
@@ -1093,7 +1155,7 @@ export function Robot3DHero({
     };
   }, [phase, restDurationMs]);
 
-  const showRope = phase === 'pulling';
+  const showRope = phase === 'pulling' || phase === 'untying';
   const imgClass =
     phase === 'destroying'
       ? 'robot-logo-destroy'
@@ -1103,9 +1165,10 @@ export function Robot3DHero({
 
   return (
     <div ref={heroWrapRef} className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-      {/* Full-hero live-synced glowing tether SVG (physically tied to logo <-> astronaut every frame!) */}
+      {/* Full-hero live-synced glowing tether SVG (logo knot <-> Astronaut's REAL 3D glove + untying release!) */}
       {showRope && (
         <svg
+          ref={ropeSvgRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-[25] h-full w-full overflow-visible"
         >
@@ -1195,7 +1258,7 @@ export function Robot3DHero({
         }`}
         title={phase === 'leaning' ? 'Hover to wave!' : undefined}
       >
-        <HumanAstronautCanvas phase={phase} hovered={hovered} cursorOffset={cursorOffset} />
+        <HumanAstronautCanvas phase={phase} hovered={hovered} cursorOffset={cursorOffset} handWorldRef={handWorldRef} />
 
         {phase === 'leaning' && hovered && (
           <span
