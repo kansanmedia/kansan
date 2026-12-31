@@ -137,6 +137,29 @@ async function startServer() {
   // Serve static files from public directory
   app.use(express.static(path.join(process.cwd(), 'public')));
 
+  // Fallback: serve uploaded media persisted in MySQL (survives redeploys)
+  app.get('/uploads/:filename', async (req, res) => {
+    const filename = path.basename(req.params.filename || '');
+    if (!filename) return res.status(404).send('Not found');
+
+    try {
+      const db = getDb();
+      const [rows]: any = await db.execute(
+        'SELECT mime_type, data FROM media_files WHERE filename = ? LIMIT 1',
+        [filename]
+      );
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+        res.setHeader('Content-Type', rows[0].mime_type || 'application/octet-stream');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return res.send(rows[0].data);
+      }
+    } catch {
+      // Table may not exist yet or DB temporarily unavailable
+    }
+
+    return res.status(404).send('File not found');
+  });
+
   // API Routes
   console.log('Loading API routes...');
   app.use('/api', apiRoutes);

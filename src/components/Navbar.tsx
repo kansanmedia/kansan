@@ -6,7 +6,6 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import { ThemeToggle } from './ThemeToggle';
-import { RobotLogoDelivery } from './RobotLogoDelivery';
 import type { NavigationItem } from '../types/admin';
 
 export function Navbar() {
@@ -62,32 +61,35 @@ export function Navbar() {
   const siteTitle = getSettingValue('site_title', 'Kansan Group');
   const logoUrl = settings?.site_logo;
   const showLogo = Boolean(logoUrl) && !logoLoadFailed;
+  const isHome = location.pathname === '/';
 
   return (
     <header className="premium-panel sticky top-0 z-50 border-b border-line">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-4">
-          <Link to="/" className="group relative flex shrink-0 items-center gap-2.5">
-            {showLogo ? (
-              <RobotLogoDelivery
-                logoUrl={logoUrl!}
-                alt={siteTitle}
-                onError={() => setLogoLoadFailed(true)}
-                restDurationMs={30000}
-              />
-            ) : settingsLoading ? (
-              <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />
-            ) : (
-              <>
-                <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)]">
-                  <Building2 className="h-4 w-4" />
-                </div>
-                <span className="font-display text-base font-extrabold uppercase tracking-tight text-[var(--ink)]">
-                  {siteTitle}
-                </span>
-              </>
-            )}
-          </Link>
+        <div className={`flex h-14 items-center gap-4 ${isHome ? 'justify-center' : 'justify-between'}`}>
+          {!isHome && (
+            <Link to="/" className="group relative flex shrink-0 items-center gap-2.5">
+              {showLogo ? (
+                <img
+                  src={logoUrl}
+                  alt={siteTitle}
+                  className="brand-logo-cosmic h-8 w-auto object-contain"
+                  onError={() => setLogoLoadFailed(true)}
+                />
+              ) : settingsLoading ? (
+                <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />
+              ) : (
+                <>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                    <Building2 className="h-4 w-4" />
+                  </div>
+                  <span className="font-display text-base font-extrabold uppercase tracking-tight text-[var(--ink)]">
+                    {siteTitle}
+                  </span>
+                </>
+              )}
+            </Link>
+          )}
 
           <nav className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => {

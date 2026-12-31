@@ -785,35 +785,77 @@ router.post('/applications', async (req, res) => {
 
 // --- ADMIN PROTECTED ROUTES ---
 
-// Image Upload (local disk storage in public/uploads)
-router.post('/admin/upload', authenticateToken, upload.single('image'), (req, res) => {
+// Ensure persistent media table exists (so uploads survive redeploys and sync between local & live)
+const ensureMediaTable = async (db: any) => {
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS media_files (
+      filename VARCHAR(255) PRIMARY KEY,
+      mime_type VARCHAR(120) NOT NULL,
+      data LONGBLOB NOT NULL,
+      size_bytes INT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+};
+
+// Image Upload (persisted to MySQL + local public/uploads copy)
+router.post('/admin/upload', authenticateToken, upload.single('image'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
-  return res.json({ url: `/uploads/${req.file.filename}` });
+  try {
+    const buffer = fs.readFileSync(req.file.path);
+    await withDb(req, res, async (db) => {
+      await ensureMediaTable(db);
+      await db.execute(
+        'INSERT INTO media_files (filename, mime_type, data, size_bytes) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), data = VALUES(data), size_bytes = VALUES(size_bytes)',
+        [req.file!.filename, req.file!.mimetype || 'application/octet-stream', buffer, buffer.length]
+      );
+      return res.json({ url: `/uploads/${req.file!.filename}` });
+    });
+  } catch (error: any) {
+    return res.status(500).json({ error: error.message || 'Failed to save uploaded image' });
+  }
 });
 
-router.get('/admin/upload-library', authenticateToken, (req, res) => {
+router.get('/admin/upload-library', authenticateToken, async (req, res) => {
   try {
-    if (!fs.existsSync(UPLOAD_DIR)) {
-      return res.json([]);
-    }
+    const map = new Map<string, { name: string; url: string; modified: number }>();
 
-    const files = fs
-      .readdirSync(UPLOAD_DIR)
-      .filter((name) => ALLOWED_UPLOAD_EXTENSIONS.has(path.extname(name).toLowerCase()))
-      .map((name) => {
-        const fullPath = path.join(UPLOAD_DIR, name);
-        const stat = fs.statSync(fullPath);
-        return {
+    if (fs.existsSync(UPLOAD_DIR)) {
+      for (const name of fs.readdirSync(UPLOAD_DIR)) {
+        if (!ALLOWED_UPLOAD_EXTENSIONS.has(path.extname(name).toLowerCase())) continue;
+        const stat = fs.statSync(path.join(UPLOAD_DIR, name));
+        map.set(name, {
           name,
           url: `/uploads/${encodeURIComponent(name)}`,
           modified: stat.mtimeMs,
-        };
-      })
-      .sort((a, b) => b.modified - a.modified);
+        });
+      }
+    }
 
+    try {
+      const { getDb } = await import('./db');
+      const db = getDb();
+      await ensureMediaTable(db);
+      const [rows]: any = await db.execute('SELECT filename, created_at FROM media_files ORDER BY created_at DESC');
+      if (Array.isArray(rows)) {
+        for (const row of rows) {
+          const name = String(row.filename);
+          const modified = row.created_at ? new Date(row.created_at).getTime() : Date.now();
+          map.set(name, {
+            name,
+            url: `/uploads/${encodeURIComponent(name)}`,
+            modified,
+          });
+        }
+      }
+    } catch {
+      // Fall back to disk files if DB is unavailable
+    }
+
+    const files = Array.from(map.values()).sort((a, b) => b.modified - a.modified);
     return res.json(files);
   } catch (error: any) {
     return res.status(500).json({ error: 'Failed to load upload library', details: error.message });

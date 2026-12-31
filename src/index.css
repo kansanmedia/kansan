@@ -274,26 +274,51 @@
   .dark .brand-logo-cosmic,
   .wa-planet-btn,
   .wa-planet-moon-track,
-  .robot-logo-pull-in,
-  .robot-actor-bob,
-  .robot-actor-exit,
+  .robot-logo-haul,
+  .robot-pos-pulling,
+  .robot-pos-startled,
+  .robot-pos-fetch,
+  .robot-body-pull,
+  .robot-leg-front-pull,
+  .robot-leg-back-pull,
+  .robot-arm-front-pull,
+  .robot-arm-back-pull,
+  .robot-rope-svg,
+  .robot-dust,
+  .robot-eye-blink,
+  .robot-head-chill,
   .robot-logo-destroy,
   .robot-logo-particle {
     animation: none;
   }
 }
 
-/* Robot Rope-Pull Logo Delivery & Particle Destroy */
-@keyframes robot-pull-slide {
+/* Articulated Robot Rope-Haul, Sit, Startle & Particle Destroy */
+@keyframes robot-logo-haul-slide {
   0% {
-    transform: translateX(-165px);
+    transform: translateX(-185px);
     opacity: 0;
   }
-  10% {
+  8% {
     opacity: 1;
   }
-  88% {
-    transform: translateX(6px);
+  26% {
+    transform: translateX(-138px);
+  }
+  34% {
+    transform: translateX(-134px);
+  }
+  52% {
+    transform: translateX(-82px);
+  }
+  60% {
+    transform: translateX(-78px);
+  }
+  82% {
+    transform: translateX(-22px);
+  }
+  92% {
+    transform: translateX(4px);
   }
   100% {
     transform: translateX(0px);
@@ -301,26 +326,131 @@
   }
 }
 
-@keyframes robot-bob {
-  0%, 100% {
-    transform: translateY(-50%) rotate(-4deg);
+@keyframes robot-pos-haul-slide {
+  0% {
+    transform: translate(-155px, -50%);
+    opacity: 0;
   }
-  50% {
-    transform: translateY(calc(-50% - 2px)) rotate(-8deg);
+  8% {
+    opacity: 1;
+  }
+  26% {
+    transform: translate(-108px, -50%);
+  }
+  34% {
+    transform: translate(-104px, -50%);
+  }
+  52% {
+    transform: translate(-52px, -50%);
+  }
+  60% {
+    transform: translate(-48px, -50%);
+  }
+  82% {
+    transform: translate(8px, -50%);
+  }
+  92% {
+    transform: translate(34px, -50%);
+  }
+  100% {
+    transform: translate(30px, -50%);
+    opacity: 1;
   }
 }
 
-@keyframes robot-exit-fly {
-  0% {
-    transform: translateY(-50%) translateX(0px) scale(1);
-    opacity: 1;
+@keyframes robot-body-lean {
+  0%, 100% {
+    transform: rotate(15deg) translateY(0px);
   }
-  28% {
-    transform: translateY(calc(-50% - 4px)) translateX(8px) rotate(6deg);
+  50% {
+    transform: rotate(21deg) translateY(1.5px);
+  }
+}
+
+@keyframes robot-leg-stride-a {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes robot-leg-stride-b {
+  0%, 100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes robot-arm-tug {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg) translateX(-1px);
+  }
+}
+
+@keyframes robot-rope-tension {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes robot-dust-puff {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-16px, -6px) scale(1.7);
+  }
+}
+
+@keyframes robot-eye-blink-kf {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.15);
+  }
+}
+
+@keyframes robot-head-chill-kf {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes robot-startle-hop {
+  0% {
+    transform: translate(14px, -50%);
+  }
+  45% {
+    transform: translate(18px, -74%) rotate(10deg);
+  }
+  100% {
+    transform: translate(14px, -50%) rotate(0deg);
+  }
+}
+
+@keyframes robot-fetch-away {
+  0% {
+    transform: translate(14px, -50%) scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateY(calc(-50% - 10px)) translateX(115px) rotate(14deg) scale(0.85);
+    transform: translate(-155px, -50%) scale(0.85);
     opacity: 0;
   }
 }
@@ -354,25 +484,206 @@
   }
 }
 
-.robot-logo-pull-in {
-  animation: robot-pull-slide 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.robot-logo-haul {
+  animation: robot-logo-haul-slide 3.4s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
-.robot-actor-bob {
-  animation: robot-bob 0.45s ease-in-out infinite;
+.robot-pos-pulling {
+  animation: robot-pos-haul-slide 3.4s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
-.robot-actor-exit {
-  animation: robot-exit-fly 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.robot-pos-settle {
+  transform: translate(22px, -50%);
+  opacity: 1;
 }
 
-.robot-rope {
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(168, 85, 247, 0.9), rgba(56, 189, 248, 0.95));
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+.robot-pos-sit {
+  transform: translate(14px, -46%);
+  opacity: 1;
+}
+
+.robot-pos-startled {
+  animation: robot-startle-hop 0.35s ease-out forwards;
+}
+
+.robot-pos-fetch {
+  animation: robot-fetch-away 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.robot-body-pull {
+  animation: robot-body-lean 0.56s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.robot-body-sit {
+  transform: translateY(2px);
+  transition: transform 0.5s ease;
+}
+
+.robot-body-startled {
+  transform: scale(1.06);
+}
+
+.robot-leg-front-pull {
+  animation: robot-leg-stride-a 0.56s ease-in-out infinite;
+}
+
+.robot-leg-back-pull {
+  animation: robot-leg-stride-b 0.56s ease-in-out infinite;
+}
+
+.robot-leg-front-sit {
+  transform: rotate(0deg);
+}
+
+.robot-leg-back-sit {
+  transform: rotate(-72deg) translate(3px, 2px);
+}
+
+.robot-arm-front-pull,
+.robot-arm-back-pull {
+  animation: robot-arm-tug 0.56s ease-in-out infinite;
+}
+
+.robot-arm-up {
+  transform: rotate(-18deg);
+}
+
+.robot-rope-svg {
+  transform-origin: center;
+  animation: robot-rope-tension 0.56s ease-in-out infinite;
+}
+
+.robot-dust {
+  animation: robot-dust-puff 0.6s ease-out infinite;
+}
+
+.robot-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robot-eye-blink-kf 4.2s ease-in-out infinite;
+}
+
+.robot-head-chill {
+  animation: robot-head-chill-kf 3.8s ease-in-out infinite;
 }
 
 .robot-logo-destroy {
   animation: robot-logo-shatter 0.95s ease-out forwards;
+}
+
+/* Hero-scale Robot Rope-Haul, Sit, Startle & Fetch */
+@keyframes robot-hero-logo-haul-slide {
+  0% {
+    transform: translateX(-420px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  26% {
+    transform: translateX(-305px);
+  }
+  34% {
+    transform: translateX(-296px);
+  }
+  52% {
+    transform: translateX(-182px);
+  }
+  60% {
+    transform: translateX(-174px);
+  }
+  82% {
+    transform: translateX(-44px);
+  }
+  92% {
+    transform: translateX(8px);
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes robot-hero-pos-haul-slide {
+  0% {
+    transform: translate(-356px, -50%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  26% {
+    transform: translate(-241px, -50%);
+  }
+  34% {
+    transform: translate(-232px, -50%);
+  }
+  52% {
+    transform: translate(-118px, -50%);
+  }
+  60% {
+    transform: translate(-110px, -50%);
+  }
+  82% {
+    transform: translate(20px, -50%);
+  }
+  92% {
+    transform: translate(72px, -50%);
+  }
+  100% {
+    transform: translate(64px, -50%);
+    opacity: 1;
+  }
+}
+
+@keyframes robot-hero-startle-hop {
+  0% {
+    transform: translate(26px, -42%);
+  }
+  45% {
+    transform: translate(34px, -72%) rotate(11deg);
+  }
+  100% {
+    transform: translate(26px, -42%) rotate(0deg);
+  }
+}
+
+@keyframes robot-hero-fetch-away {
+  0% {
+    transform: translate(26px, -42%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-380px, -42%) scale(0.88);
+    opacity: 0;
+  }
+}
+
+.robot-hero-logo-haul {
+  animation: robot-hero-logo-haul-slide 3.4s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+
+.robot-hero-pos-pulling {
+  animation: robot-hero-pos-haul-slide 3.4s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+
+.robot-hero-pos-settle {
+  transform: translate(44px, -46%);
+  opacity: 1;
+}
+
+.robot-hero-pos-sit {
+  transform: translate(26px, -42%);
+  opacity: 1;
+}
+
+.robot-hero-pos-startled {
+  animation: robot-hero-startle-hop 0.35s ease-out forwards;
+}
+
+.robot-hero-pos-fetch {
+  animation: robot-hero-fetch-away 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .robot-logo-particle {

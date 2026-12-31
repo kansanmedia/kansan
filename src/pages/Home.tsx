@@ -4,6 +4,7 @@ import { ArrowRight, Building2, Users, Globe, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ArtCraftEntityCard } from '../components/ArtCraftEntityCard';
 import { OrbitalHeroBackdrop } from '../components/OrbitalHeroBackdrop';
+import { RobotLogoDelivery } from '../components/RobotLogoDelivery';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import type { HomepageCollectionPayload } from '../types/admin';
@@ -31,7 +32,12 @@ export function Home() {
   const [clientsLoading, setClientsLoading] = useState(true);
   const [collectionsLoading, setCollectionsLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [heroLogoFailed, setHeroLogoFailed] = useState(false);
   const { settings, loading: settingsLoading } = useSettings();
+
+  useEffect(() => {
+    setHeroLogoFailed(false);
+  }, [settings?.site_logo]);
 
   const getSettingValue = (key: string, fallback: string) => {
     if (!settings || !Object.prototype.hasOwnProperty.call(settings, key)) {
@@ -155,50 +161,49 @@ export function Home() {
     }
 
     switch (section.type) {
-      case 'hero':
+      case 'hero': {
+        const siteTitle = getSettingValue('site_title', 'Kansan Group');
+        const logoUrl = settings?.site_logo;
+        const showHeroLogo = Boolean(logoUrl) && !heroLogoFailed;
+
         return (
           <section
             key={section.id}
             id={sectionAnchor}
-            className="relative flex min-h-[calc(100vh-56px)] items-center overflow-hidden border-b border-line bg-[var(--bg)]"
+            className="relative flex min-h-[calc(100vh-56px)] items-center justify-center overflow-hidden border-b border-line bg-[var(--bg)]"
           >
             <OrbitalHeroBackdrop subsidiaries={subsidiaries} clients={clients} />
 
-            <div className="relative z-20 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6 lg:px-8">
+            <div className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center justify-center"
               >
-                <h1 className="font-display mx-auto mb-6 max-w-4xl text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)] sm:text-6xl lg:text-7xl">
-                  {heroTitle}
-                </h1>
-
-                {heroDescription && (
-                  <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
-                    {heroDescription}
-                  </p>
+                {showHeroLogo ? (
+                  <RobotLogoDelivery
+                    size="hero"
+                    logoUrl={logoUrl!}
+                    alt={siteTitle}
+                    onError={() => setHeroLogoFailed(true)}
+                    restDurationMs={30000}
+                  />
+                ) : (
+                  <RobotLogoDelivery size="hero" restDurationMs={30000}>
+                    <div className="flex h-16 w-16 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)] shadow-lg sm:h-20 sm:w-20">
+                      <Building2 className="h-9 w-9 sm:h-11 sm:w-11" />
+                    </div>
+                    <h1 className="font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+                      {siteTitle}
+                    </h1>
+                  </RobotLogoDelivery>
                 )}
-
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Link
-                    to={heroPrimaryLink}
-                    className="font-mono-tech btn-invert inline-flex items-center gap-2 rounded-xs px-6 py-3.5 text-xs font-semibold"
-                  >
-                    {heroPrimaryLabel}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    to={heroSecondaryLink}
-                    className="font-mono-tech btn-outline-tech inline-flex items-center rounded-xs bg-[var(--bg-raised)]/70 px-6 py-3.5 text-xs font-semibold backdrop-blur-sm"
-                  >
-                    {heroSecondaryLabel}
-                  </Link>
-                </div>
               </motion.div>
             </div>
           </section>
         );
+      }
 
       case 'stats': {
         const stats = [
