@@ -959,7 +959,7 @@ export function Robot3DHero({
 
       if (!initialized) {
         posX = w * 0.5 + logoHalfWRef.current + ropeGap + offscreenLeftShift;
-        posY = h * 0.45;
+        posY = h * 0.5;
         targetX = w * 0.16;
         targetY = h * 0.58;
         initialized = true;
@@ -973,7 +973,7 @@ export function Robot3DHero({
           logoEl.style.transform = `translateX(${shift.toFixed(1)}px)`;
         }
         posX = w * 0.5 + logoHalfWRef.current + ropeGap + shift;
-        posY = h * 0.44 + Math.sin(now * 0.0014) * 10;
+        posY = h * 0.5 + Math.sin(now * 0.0014) * 10;
       } else {
         if (logoEl) {
           logoEl.style.transform = `translateX(${logoCenterOffset}px)`;
@@ -1014,8 +1014,8 @@ export function Robot3DHero({
         const wrapRect = wrap.getBoundingClientRect();
         const logoRect = logoEl.getBoundingClientRect();
         const stageRect = stage.getBoundingClientRect();
-        const x1 = logoRect.right - wrapRect.left + 2;
-        const y1 = logoRect.top + logoRect.height * 0.52 - wrapRect.top;
+        const x1 = logoRect.right - wrapRect.left - 8;
+        const y1 = logoRect.top + logoRect.height * 0.5 - wrapRect.top;
         const x2 = stageRect.left + stageRect.width * 0.45 - wrapRect.left;
         const y2 = stageRect.top + stageRect.height * 0.51 - wrapRect.top;
         const mx = (x1 + x2) / 2;
@@ -1132,25 +1132,18 @@ export function Robot3DHero({
             strokeLinecap="round"
             filter="url(#kansanRopeGlow)"
           />
-          <circle ref={ropeStartRef} cx="0" cy="0" r="6" fill="none" stroke="#67e8f9" strokeWidth="2.6" />
+          <circle ref={ropeStartRef} cx="0" cy="0" r="4" className="fill-cyan-300" />
           <circle ref={ropePingRef} cx="0" cy="0" r="8" className="fill-cyan-300/35 animate-pulse" />
           <circle ref={ropeEndRef} cx="0" cy="0" r="4.8" className="fill-white" />
         </svg>
       )}
 
-      {/* Centered Hero Logo (position driven in sync by JS loop, zero CSS drift!) */}
-      <div className="flex h-full w-full items-center justify-center px-4 pb-24 sm:pb-28">
+      {/* Centered Hero Logo — exact (50%, 50%) center of the spiral galaxy */}
+      <div className="flex h-full w-full items-center justify-center px-4">
         <div
           ref={logoWrapRef}
           className="pointer-events-auto relative inline-flex items-center overflow-visible"
         >
-          {/* Glowing tied harness strap wrapped around the logo while being hauled */}
-          {showRope && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-[-6px] -right-1.5 z-10 w-3 rounded-full border-2 border-cyan-300/90 bg-cyan-400/20 shadow-[0_0_14px_rgba(56,189,248,0.85)]"
-            />
-          )}
           {logoUrl ? (
             <img
               src={logoUrl}
