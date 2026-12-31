@@ -4,7 +4,6 @@ import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-import * as cheerio from 'cheerio';
 import { withDb } from './db';
 
 const router = Router();
@@ -478,20 +477,74 @@ router.get('/og-data', async (req, res) => {
       });
     }
 
-    const html = await response.text();
-    const $ = cheerio.load(html);
+    const rawHtml = await response.text();
+    const headEnd = rawHtml.search(/<\/head>/i);
+    const html = headEnd > 0 ? rawHtml.slice(0, headEnd + 7) : rawHtml.slice(0, 131072);
+
+    const decodeEntities = (str: string) =>
+      str
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+          const code = parseInt(hex, 16);
+          return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+        })
+        .replace(/&#(\d+);/g, (_, dec) => {
+          const code = parseInt(dec, 10);
+          return Number.isFinite(code) ? String.fromCodePoint(code) : _;
+        })
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&apos;|&#39;/gi, "'")
+        .replace(/&nbsp;/gi, ' ');
+
+    const parseAttrs = (attrText: string): Record<string, string> => {
+      const attrs: Record<string, string> = {};
+      const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+      let match: RegExpExecArray | null;
+      while ((match = attrRegex.exec(attrText)) !== null) {
+        const key = match[1].toLowerCase();
+        const val = match[2] ?? match[3] ?? match[4] ?? '';
+        attrs[key] = decodeEntities(val.trim());
+      }
+      return attrs;
+    };
+
+    const metaTags: Record<string, string>[] = [];
+    const linkTags: Record<string, string>[] = [];
+    const tagRegex = /<(meta|link)\b([^>]*)>/gi;
+    let tagMatch: RegExpExecArray | null;
+    while ((tagMatch = tagRegex.exec(html)) !== null) {
+      const attrs = parseAttrs(tagMatch[2]);
+      if (tagMatch[1].toLowerCase() === 'meta') metaTags.push(attrs);
+      else linkTags.push(attrs);
+    }
 
     const getMetaTag = (names: string[]) => {
       for (const name of names) {
-        const val =
-          $(`meta[property="${name}"]`).attr('content') ||
-          $(`meta[name="${name}"]`).attr('content');
-        if (val && val.trim()) return val.trim();
+        const target = name.toLowerCase();
+        const tag = metaTags.find(
+          (m) => (m.property?.toLowerCase() === target || m.name?.toLowerCase() === target) && m.content,
+        );
+        if (tag?.content) return tag.content;
       }
       return undefined;
     };
 
-    const rawTitle = getMetaTag(['og:title', 'twitter:title']) || $('title').first().text().trim();
+    const getLinkHref = (relName: string) => {
+      const target = relName.toLowerCase();
+      const exact = linkTags.find((l) => l.rel?.toLowerCase() === target && l.href);
+      if (exact?.href) return exact.href;
+      const token = linkTags.find(
+        (l) => l.rel && l.rel.toLowerCase().split(/\s+/).includes(target) && l.href,
+      );
+      return token?.href;
+    };
+
+    const titleMatch = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    const parsedTitle = titleMatch ? decodeEntities(titleMatch[1].replace(/<[^>]+>/g, '').trim()) : '';
+
+    const rawTitle = getMetaTag(['og:title', 'twitter:title']) || parsedTitle;
     const isErrorTitle = /^(403|404|500|502|503)\b|forbidden|access denied|just a moment/i.test(rawTitle || '');
 
     const rawImage =
@@ -503,15 +556,15 @@ router.get('/og-data', async (req, res) => {
         'twitter:image:src',
         'image',
       ]) ||
-      $('link[rel="image_src"]').attr('href');
+      getLinkHref('image_src');
 
     const resolvedOgImage = resolveUrl(rawImage, finalUrl);
 
     const rawIcon =
-      $('link[rel="apple-touch-icon"]').attr('href') ||
-      $('link[rel="apple-touch-icon-precomposed"]').attr('href') ||
-      $('link[rel="icon"]').attr('href') ||
-      $('link[rel="shortcut icon"]').attr('href');
+      getLinkHref('apple-touch-icon') ||
+      getLinkHref('apple-touch-icon-precomposed') ||
+      getLinkHref('icon') ||
+      getLinkHref('shortcut icon');
 
     const resolvedIcon = resolveUrl(rawIcon, finalUrl) || faviconFallback;
 
