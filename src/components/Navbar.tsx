@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import { ThemeToggle } from './ThemeToggle';
+import { RobotLogoDelivery } from './RobotLogoDelivery';
 import type { NavigationItem } from '../types/admin';
 
 export function Navbar() {
@@ -68,11 +69,11 @@ export function Navbar() {
         <div className="flex h-14 items-center justify-between gap-4">
           <Link to="/" className="group relative flex shrink-0 items-center gap-2.5">
             {showLogo ? (
-              <img
-                src={logoUrl}
+              <RobotLogoDelivery
+                logoUrl={logoUrl!}
                 alt={siteTitle}
-                className="brand-logo-cosmic h-8 w-auto object-contain"
                 onError={() => setLogoLoadFailed(true)}
+                restDurationMs={30000}
               />
             ) : settingsLoading ? (
               <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />

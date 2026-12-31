@@ -3,8 +3,8 @@
 
 @layer base {
   :root {
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-display: "Archivo", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-display: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* ArtCraft-inspired Light Tokens */
@@ -273,9 +273,113 @@
   .brand-logo-cosmic,
   .dark .brand-logo-cosmic,
   .wa-planet-btn,
-  .wa-planet-moon-track {
+  .wa-planet-moon-track,
+  .robot-logo-pull-in,
+  .robot-actor-bob,
+  .robot-actor-exit,
+  .robot-logo-destroy,
+  .robot-logo-particle {
     animation: none;
   }
+}
+
+/* Robot Rope-Pull Logo Delivery & Particle Destroy */
+@keyframes robot-pull-slide {
+  0% {
+    transform: translateX(-165px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    transform: translateX(6px);
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}
+
+@keyframes robot-bob {
+  0%, 100% {
+    transform: translateY(-50%) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(calc(-50% - 2px)) rotate(-8deg);
+  }
+}
+
+@keyframes robot-exit-fly {
+  0% {
+    transform: translateY(-50%) translateX(0px) scale(1);
+    opacity: 1;
+  }
+  28% {
+    transform: translateY(calc(-50% - 4px)) translateX(8px) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(-50% - 10px)) translateX(115px) rotate(14deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes robot-logo-shatter {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1.4) drop-shadow(0 0 14px rgba(56, 189, 248, 0.95));
+  }
+  25% {
+    opacity: 0.9;
+    transform: scale(1.06);
+    filter: brightness(2.2) drop-shadow(0 0 22px rgba(168, 85, 247, 1));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: brightness(2.5) blur(4px);
+  }
+}
+
+@keyframes robot-particle-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--ptx, 24px)), calc(-50% + var(--pty, -16px))) scale(0.15);
+  }
+}
+
+.robot-logo-pull-in {
+  animation: robot-pull-slide 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.robot-actor-bob {
+  animation: robot-bob 0.45s ease-in-out infinite;
+}
+
+.robot-actor-exit {
+  animation: robot-exit-fly 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.robot-rope {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(168, 85, 247, 0.9), rgba(56, 189, 248, 0.95));
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+}
+
+.robot-logo-destroy {
+  animation: robot-logo-shatter 0.95s ease-out forwards;
+}
+
+.robot-logo-particle {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: robot-particle-burst var(--pdur, 0.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--pdelay, 0s) forwards;
 }
 
 .animate-orbit-slow {
