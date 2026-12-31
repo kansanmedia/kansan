@@ -295,29 +295,9 @@ router.get('/homepage-data', async (req, res) => {
   });
 });
 
-// Configure multer for image uploads
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (!fs.existsSync(UPLOAD_DIR)) {
-      fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    }
-    cb(null, UPLOAD_DIR);
-  },
-  filename: (req, file, cb) => {
-    const requestedBaseName = slugifyUploadName(req.body?.uploadName);
-    const originalBaseName = slugifyUploadName(path.parse(file.originalname).name);
-    const baseName = requestedBaseName || originalBaseName || 'image';
-    const uniqueSuffix = Date.now();
-    let ext = path.extname(file.originalname).toLowerCase();
-    if (!ext) {
-      ext = file.mimetype === 'image/jpeg' ? '.jpg' : file.mimetype === 'image/png' ? '.png' : file.mimetype === 'image/gif' ? '.gif' : file.mimetype === 'image/webp' ? '.webp' : file.mimetype === 'image/svg+xml' ? '.svg' : '';
-    }
-    cb(null, `${baseName}-${uniqueSuffix}${ext}`);
-  }
-});
-
+// Configure multer with memoryStorage so uploads work reliably without disk permissions
 const upload = multer({ 
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
   fileFilter: (req, file, cb) => {
     const extension = path.extname(file.originalname).toLowerCase();
@@ -798,21 +778,34 @@ const ensureMediaTable = async (db: any) => {
   `);
 };
 
-// Image Upload (persisted to MySQL + local public/uploads copy)
+// Image Upload (persisted directly to MySQL media_files via memoryStorage — survives redeploys!)
 router.post('/admin/upload', authenticateToken, upload.single('image'), async (req, res) => {
-  if (!req.file) {
+  if (!req.file || !req.file.buffer) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
+  const requestedBaseName = slugifyUploadName(req.body?.uploadName);
+  const originalBaseName = slugifyUploadName(path.parse(req.file.originalname).name);
+  const baseName = requestedBaseName || originalBaseName || 'image';
+  let ext = path.extname(req.file.originalname).toLowerCase();
+  if (!ext) {
+    ext =
+      req.file.mimetype === 'image/jpeg' ? '.jpg' :
+      req.file.mimetype === 'image/png' ? '.png' :
+      req.file.mimetype === 'image/gif' ? '.gif' :
+      req.file.mimetype === 'image/webp' ? '.webp' :
+      req.file.mimetype === 'image/svg+xml' ? '.svg' : '';
+  }
+  const filename = `${baseName}-${Date.now()}${ext}`;
+
   try {
-    const buffer = fs.readFileSync(req.file.path);
     await withDb(req, res, async (db) => {
       await ensureMediaTable(db);
       await db.execute(
         'INSERT INTO media_files (filename, mime_type, data, size_bytes) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), data = VALUES(data), size_bytes = VALUES(size_bytes)',
-        [req.file!.filename, req.file!.mimetype || 'application/octet-stream', buffer, buffer.length]
+        [filename, req.file!.mimetype || 'application/octet-stream', req.file!.buffer, req.file!.buffer.length]
       );
-      return res.json({ url: `/uploads/${req.file!.filename}` });
+      return res.json({ url: `/uploads/${filename}` });
     });
   } catch (error: any) {
     return res.status(500).json({ error: error.message || 'Failed to save uploaded image' });

@@ -775,21 +775,36 @@
   animation: robot3d-stage-haul 4.2s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 
-/* Rest pose: floating & waiting along the LEFT edge of the hero screen */
-.robot3d-stage-wall {
-  top: 66%;
-  left: 74px;
-  transform: translate(-50%, -50%);
-  opacity: 1;
+/* Free zero-G floating orbit around the hero galaxy while waiting for logo destroy */
+@keyframes astronaut-zero-g-orbit {
+  0% {
+    top: 56%;
+    left: 16%;
+  }
+  25% {
+    top: 26%;
+    left: 74%;
+  }
+  50% {
+    top: 68%;
+    left: 82%;
+  }
+  75% {
+    top: 76%;
+    left: 24%;
+  }
+  100% {
+    top: 56%;
+    left: 16%;
+  }
 }
 
-@media (min-width: 768px) {
-  .robot3d-stage-wall {
-    top: 56%;
-    left: 118px;
-    transform: translate(-50%, -50%);
-    opacity: 1;
-  }
+.robot3d-stage-wall {
+  top: 56%;
+  left: 16%;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+  animation: astronaut-zero-g-orbit 46s ease-in-out infinite;
 }
 
 .robot3d-stage-fetch {
