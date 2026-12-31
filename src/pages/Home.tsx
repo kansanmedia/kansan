@@ -4,7 +4,7 @@ import { ArrowRight, Building2, Users, Globe, TrendingUp } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ArtCraftEntityCard } from '../components/ArtCraftEntityCard';
 import { OrbitalHeroBackdrop } from '../components/OrbitalHeroBackdrop';
-import { RobotLogoDelivery } from '../components/RobotLogoDelivery';
+import { Robot3DHero } from '../components/Robot3DHero';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
 import type { HomepageCollectionPayload } from '../types/admin';
@@ -170,37 +170,27 @@ export function Home() {
           <section
             key={section.id}
             id={sectionAnchor}
-            className="relative flex min-h-[calc(100vh-56px)] items-center justify-center overflow-hidden border-b border-line bg-[var(--bg)]"
+            className="relative flex min-h-screen items-center justify-center overflow-hidden border-b border-line bg-[var(--bg)]"
           >
             <OrbitalHeroBackdrop subsidiaries={subsidiaries} clients={clients} />
 
-            <div className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-center px-4 py-24 text-center sm:px-6 lg:px-8">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col items-center justify-center"
-              >
-                {showHeroLogo ? (
-                  <RobotLogoDelivery
-                    size="hero"
-                    logoUrl={logoUrl!}
-                    alt={siteTitle}
-                    onError={() => setHeroLogoFailed(true)}
-                    restDurationMs={30000}
-                  />
-                ) : (
-                  <RobotLogoDelivery size="hero" restDurationMs={30000}>
-                    <div className="flex h-16 w-16 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)] shadow-lg sm:h-20 sm:w-20">
-                      <Building2 className="h-9 w-9 sm:h-11 sm:w-11" />
-                    </div>
-                    <h1 className="font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
-                      {siteTitle}
-                    </h1>
-                  </RobotLogoDelivery>
-                )}
-              </motion.div>
-            </div>
+            {showHeroLogo ? (
+              <Robot3DHero
+                logoUrl={logoUrl!}
+                alt={siteTitle}
+                onError={() => setHeroLogoFailed(true)}
+                restDurationMs={30000}
+              />
+            ) : (
+              <Robot3DHero restDurationMs={30000}>
+                <div className="flex h-16 w-16 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)] shadow-lg sm:h-20 sm:w-20">
+                  <Building2 className="h-9 w-9 sm:h-11 sm:w-11" />
+                </div>
+                <h1 className="font-display text-4xl font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-6xl lg:text-7xl">
+                  {siteTitle}
+                </h1>
+              </Robot3DHero>
+            )}
           </section>
         );
       }

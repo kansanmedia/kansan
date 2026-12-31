@@ -23,7 +23,7 @@ export function WhatsAppButton() {
       href={`https://wa.me/${rawPhone}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="wa-planet-btn group fixed bottom-6 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full text-white transition-transform duration-300 hover:scale-110 md:bottom-6 md:left-6 md:right-auto"
+      className="wa-planet-btn group fixed bottom-8 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full text-white transition-transform duration-300 hover:scale-110 md:bottom-6 md:left-6 md:right-auto md:h-12 md:w-12"
       aria-label="Chat on WhatsApp"
     >
       <span aria-hidden="true" className="wa-planet-ring" />

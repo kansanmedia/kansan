@@ -1,20 +1,26 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Building2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { cn } from '@/src/lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useSettings } from '../hooks/useSettings';
 import { fetchJson } from '../lib/api';
-import { ThemeToggle } from './ThemeToggle';
 import type { NavigationItem } from '../types/admin';
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const { settings, loading: settingsLoading } = useSettings();
   const [navItems, setNavItems] = useState<NavigationItem[]>([]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const getSettingValue = (key: string, fallback: string) => {
     if (!settings || !Object.prototype.hasOwnProperty.call(settings, key)) {
@@ -64,26 +70,33 @@ export function Navbar() {
   const isHome = location.pathname === '/';
 
   return (
-    <header className="premium-panel sticky top-0 z-50 border-b border-line">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className={`flex h-14 items-center gap-4 ${isHome ? 'justify-center' : 'justify-between'}`}>
+    <header
+      className={cn(
+        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+        scrolled && !isHome
+          ? 'border-b border-line bg-[var(--bg)]/80 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
+      )}
+    >
+      <div className="mx-auto max-w-7xl px-1.5 sm:px-4 lg:px-8">
+        <div className={`flex h-12 sm:h-16 items-center gap-1 sm:gap-3 ${isHome ? 'justify-center' : 'justify-between'}`}>
           {!isHome && (
-            <Link to="/" className="group relative flex shrink-0 items-center gap-2.5">
+            <Link to="/" className="group relative hidden shrink-0 items-center gap-2 sm:flex">
               {showLogo ? (
                 <img
                   src={logoUrl}
                   alt={siteTitle}
-                  className="brand-logo-cosmic h-8 w-auto object-contain"
+                  className="brand-logo-cosmic h-7 w-auto object-contain sm:h-8"
                   onError={() => setLogoLoadFailed(true)}
                 />
               ) : settingsLoading ? (
-                <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />
+                <div className="h-7 w-20 animate-pulse rounded bg-[var(--line)]" />
               ) : (
                 <>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)]">
-                    <Building2 className="h-4 w-4" />
+                  <div className="flex h-7 w-7 items-center justify-center rounded-sm bg-[var(--invert-bg)] text-[var(--invert-fg)] sm:h-8 sm:w-8">
+                    <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </div>
-                  <span className="font-display text-base font-extrabold uppercase tracking-tight text-[var(--ink)]">
+                  <span className="font-display text-xs font-extrabold uppercase tracking-tight text-[var(--ink)] sm:text-base">
                     {siteTitle}
                   </span>
                 </>
@@ -91,7 +104,7 @@ export function Navbar() {
             </Link>
           )}
 
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="flex min-w-0 flex-1 items-center justify-center gap-[2px] sm:flex-none sm:gap-1.5">
             {navItems.map((item) => {
               const active = location.pathname === item.url;
               return (
@@ -99,10 +112,10 @@ export function Navbar() {
                   key={item.label}
                   to={item.url}
                   className={cn(
-                    'font-mono-tech rounded-xs px-2.5 py-1.5 text-[11px] font-medium transition-colors',
+                    'whitespace-nowrap rounded-full font-mono uppercase px-[4px] py-1 text-[8px] font-medium tracking-[-0.02em] transition-all sm:px-2.5 sm:py-1 sm:text-[10.5px] sm:tracking-[0.08em] lg:px-3 lg:text-[11px] lg:tracking-[0.12em]',
                     active
-                      ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
-                      : 'text-[var(--ink-muted)] hover:bg-[var(--line)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)] shadow-[0_0_16px_rgba(96,165,250,0.42)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)] dark:hover:text-cyan-200 dark:hover:drop-shadow-[0_0_8px_rgba(56,189,248,0.65)]'
                   )}
                 >
                   {item.label}
@@ -111,65 +124,18 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle className="rounded-xs border-line bg-transparent" />
-            {isAuthenticated && (
+          {isAuthenticated && (
+            <div className="hidden shrink-0 items-center lg:flex">
               <Link
                 to="/admin"
-                className="font-mono-tech btn-invert rounded-xs px-3.5 py-2 text-[11px] font-semibold"
+                className="font-mono-tech btn-invert rounded-full px-3 py-1.5 text-[10px] font-semibold"
               >
                 Admin Panel
               </Link>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle className="rounded-xs border-line bg-transparent" />
-            <button
-              type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-line text-[var(--ink)] transition-colors hover:bg-[var(--line)]"
-            >
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       </div>
-
-      {isOpen && (
-        <div className="border-t border-line bg-[var(--bg-raised)] px-4 py-4 lg:hidden">
-          <div className="space-y-1">
-            {navItems.map((item) => {
-              const active = location.pathname === item.url;
-              return (
-                <Link
-                  key={item.label}
-                  to={item.url}
-                  onClick={() => setIsOpen(false)}
-                  className={cn(
-                    'font-mono-tech block rounded-xs px-3 py-2.5 text-xs font-medium transition-colors',
-                    active
-                      ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
-                      : 'text-[var(--ink-muted)] hover:bg-[var(--line)] hover:text-[var(--ink)]'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            {isAuthenticated && (
-              <Link
-                to="/admin"
-                onClick={() => setIsOpen(false)}
-                className="font-mono-tech btn-invert mt-3 block rounded-xs px-3 py-2.5 text-center text-xs font-semibold"
-              >
-                Admin Panel
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
     </header>
   );
 }

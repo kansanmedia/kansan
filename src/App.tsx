@@ -10,6 +10,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdSenseSetup } from './components/AdSenseSetup';
 import { StarfallBackdrop } from './components/StarfallBackdrop';
 import { SectionRuler } from './components/SectionRuler';
+import { SolarThemeOrb } from './components/SolarThemeOrb';
 import { SEOHead } from './components/SEOHead';
 
 // Public Pages
@@ -55,11 +56,12 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative z-10 flex-grow"
+        className={`relative z-10 flex-grow ${location.pathname === '/' ? '' : 'pt-14 sm:pt-16'}`}
       >
         {children}
       </motion.main>
       <Footer />
+      <SolarThemeOrb />
       <SectionRuler />
       <WhatsAppButton />
     </div>
