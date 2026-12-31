@@ -64,7 +64,7 @@ export function getDb() {
     const useSsl = parseBoolean(process.env.DB_SSL);
 
     if (
-      process.env.NODE_ENV === 'production' &&
+      Boolean(process.env.VERCEL) &&
       ['localhost', '127.0.0.1', '::1'].includes(host)
     ) {
       throw new Error('DATABASE_LOCALHOST_UNREACHABLE');
