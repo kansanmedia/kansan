@@ -7,6 +7,7 @@ interface SEOHeadProps {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
+  noindex?: boolean;
   jsonLd?: Record<string, any> | Array<Record<string, any>>;
 }
 
@@ -65,11 +66,12 @@ function upsertMeta(selector: string, attrs: Record<string, string>) {
   Object.entries(attrs).forEach(([k, v]) => el!.setAttribute(k, v));
 }
 
-export function SEOHead({ title, description, image, type = 'website', jsonLd }: SEOHeadProps) {
+export function SEOHead({ title, description, image, type = 'website', noindex = false, jsonLd }: SEOHeadProps) {
   const location = useLocation();
   const { settings } = useSettings();
 
   useEffect(() => {
+    const isAdminRoute = noindex || location.pathname === '/admin' || location.pathname.startsWith('/admin/');
     const siteName = settings?.site_title || 'Kansan Group';
     const origin = 'https://kansan.in';
     const canonicalUrl = `${origin}${location.pathname === '/' ? '' : location.pathname}`;
@@ -87,7 +89,10 @@ export function SEOHead({ title, description, image, type = 'website', jsonLd }:
     document.title = finalTitle;
 
     upsertMeta('meta[name="description"]', { name: 'description', content: finalDesc });
-    upsertMeta('meta[name="robots"]', { name: 'robots', content: 'index, follow, max-image-preview:large' });
+    upsertMeta('meta[name="robots"]', {
+      name: 'robots',
+      content: isAdminRoute ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
+    });
     upsertMeta('meta[property="og:type"]', { property: 'og:type', content: type });
     upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: siteName });
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: finalTitle });
@@ -143,7 +148,7 @@ export function SEOHead({ title, description, image, type = 'website', jsonLd }:
       document.head.appendChild(ldScript);
     }
     ldScript.textContent = JSON.stringify(payload);
-  }, [location.pathname, title, description, image, type, jsonLd, settings]);
+  }, [location.pathname, title, description, image, type, noindex, jsonLd, settings]);
 
   return null;
 }

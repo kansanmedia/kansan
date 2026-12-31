@@ -99,8 +99,8 @@ export default function App() {
             <Route path="/:slug" element={<PublicLayout><PageDetail /></PublicLayout>} />
 
             {/* Admin Routes */}
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminLayout />}>
+            <Route path="/admin/login" element={<><SEOHead noindex title="Admin Login | Kansan Group" /><AdminLogin /></>} />
+            <Route path="/admin" element={<><SEOHead noindex title="Admin Dashboard | Kansan Group" /><AdminLayout /></>}>
               <Route index element={<Dashboard />} />
               <Route path="services" element={<AdminServices />} />
               <Route path="portfolio" element={<AdminPortfolios />} />
