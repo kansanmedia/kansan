@@ -95,15 +95,15 @@ export function AdminLayout() {
 
   const SidebarContent = () => (
     <>
-      <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
+      <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
+        <div className="flex h-8 w-8 items-center justify-center rounded-xs bg-[var(--invert-bg)] text-[var(--invert-fg)]">
           <Building2 className="h-4 w-4" />
         </div>
         <div className="min-w-0">
-          <h2 className="font-display truncate text-sm font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display truncate text-sm font-extrabold uppercase tracking-tight text-[var(--ink)]">
             Kansan Admin
           </h2>
-          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+          <p className="font-mono-tech truncate text-[10px] text-[var(--ink-faint)]">
             {user?.username || 'Administrator'}
           </p>
         </div>
@@ -118,10 +118,10 @@ export function AdminLayout() {
               to={item.path}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'font-mono-tech flex items-center gap-3 rounded-xs px-3 py-2 text-[11px] font-medium transition-colors',
                 active
-                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                  ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--line)] hover:text-[var(--ink)]'
               )}
             >
               <item.icon className="h-4 w-4 shrink-0" />
@@ -131,10 +131,10 @@ export function AdminLayout() {
         })}
       </nav>
 
-      <div className="space-y-1 border-t border-slate-200 p-3 dark:border-slate-800">
+      <div className="space-y-1 border-t border-line p-3">
         <Link
           to="/"
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white"
+          className="font-mono-tech flex w-full items-center gap-3 rounded-xs px-3 py-2 text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:bg-[var(--line)] hover:text-[var(--ink)]"
         >
           <ExternalLink className="h-4 w-4 shrink-0" />
           View Website
@@ -142,7 +142,7 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="font-mono-tech flex w-full items-center gap-3 rounded-xs px-3 py-2 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-500/10"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           Sign out
@@ -152,22 +152,22 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
+    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0f1623] lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-[var(--bg-raised)] lg:flex">
         <SidebarContent />
       </aside>
 
       {/* Mobile Sidebar Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 flex w-64 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0f1623]">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 flex w-64 flex-col border-r border-line bg-[var(--bg-raised)]">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close sidebar"
-              className="absolute right-3 top-3.5 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="absolute right-3 top-3.5 rounded-xs p-1.5 text-[var(--ink-muted)] hover:bg-[var(--line)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -178,23 +178,23 @@ export function AdminLayout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-[#090d16]/85 sm:px-6 lg:px-8">
+        <header className="premium-panel sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xs border border-line text-[var(--ink)] hover:bg-[var(--line)] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="font-display text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+            <h1 className="font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
               {pageTitle}
             </h1>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <ThemeToggle />
+            <ThemeToggle className="rounded-xs border-line bg-transparent" />
           </div>
         </header>
 

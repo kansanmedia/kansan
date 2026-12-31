@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useSettings } from '../hooks/useSettings';
 
 export function Contact() {
@@ -43,64 +44,69 @@ export function Contact() {
   };
 
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-500';
+    'w-full rounded-xs border border-line bg-[var(--bg)] px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-faint)] focus:border-[var(--accent)] focus:outline-none transition-colors';
 
   return (
-    <div className="min-h-screen bg-slate-50 py-16 dark:bg-[#090d16] sm:py-20">
+    <div className="min-h-screen bg-[var(--bg)] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 text-center">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-            Reach Out
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mb-14 border-b border-line pb-10 text-center"
+        >
+          <p className="font-mono-tech mb-3 text-[11px] font-medium text-[var(--accent)]">
+            01 // Reach Out
           </p>
-          <h1 className="font-display mb-4 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h1 className="font-display mb-4 text-3xl font-extrabold text-[var(--ink)] sm:text-5xl">
             Contact Us
           </h1>
-          <p className="mx-auto max-w-2xl text-base text-slate-600 dark:text-slate-400 sm:text-lg">
+          <p className="mx-auto max-w-2xl text-base text-[var(--ink-muted)] sm:text-lg">
             Get in touch with our team to discuss how we can help your business grow.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-          <div className="corporate-surface rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display mb-8 text-2xl font-bold text-slate-900 dark:text-white">Get In Touch</h2>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
+          <div className="corporate-surface rounded-sm p-6 sm:p-8">
+            <h2 className="font-display mb-8 text-2xl font-bold text-[var(--ink)]">Get In Touch</h2>
             <div className="space-y-7">
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                  <MapPin className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-[var(--accent)]">
+                  <MapPin className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900 dark:text-white">
+                  <h3 className="font-mono-tech text-[11px] font-semibold text-[var(--ink)]">
                     Headquarters
                   </h3>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--ink-muted)]">
                     {loading ? 'Loading...' : footerAddress}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                  <Phone className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-[var(--accent)]">
+                  <Phone className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900 dark:text-white">
+                  <h3 className="font-mono-tech text-[11px] font-semibold text-[var(--ink)]">
                     Phone
                   </h3>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--ink-muted)]">
                     {loading ? 'Loading...' : footerPhone}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-                  <Mail className="h-5 w-5" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-[var(--accent)]">
+                  <Mail className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-900 dark:text-white">
+                  <h3 className="font-mono-tech text-[11px] font-semibold text-[var(--ink)]">
                     Email
                   </h3>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--ink-muted)]">
                     {loading ? 'Loading...' : footerEmail}
                   </p>
                 </div>
@@ -108,24 +114,24 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="corporate-surface rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display mb-6 text-2xl font-bold text-slate-900 dark:text-white">Send a Message</h2>
+          <div className="corporate-surface rounded-sm p-6 sm:p-8">
+            <h2 className="font-display mb-6 text-2xl font-bold text-[var(--ink)]">Send a Message</h2>
 
             {status === 'success' ? (
-              <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center dark:border-emerald-900/50 dark:bg-emerald-950/30">
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
-                  <Send className="h-6 w-6" />
+              <div className="flex min-h-[360px] flex-col items-center justify-center rounded-sm border border-emerald-500/30 bg-emerald-500/10 p-8 text-center">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xs bg-emerald-500/20 text-emerald-500">
+                  <Send className="h-5 w-5" />
                 </div>
-                <h3 className="font-display mb-2 text-xl font-bold text-slate-900 dark:text-white">
+                <h3 className="font-display mb-2 text-xl font-bold text-[var(--ink)]">
                   Message Sent Successfully!
                 </h3>
-                <p className="mb-6 max-w-sm text-sm text-slate-600 dark:text-slate-400">
+                <p className="mb-6 max-w-sm text-sm text-[var(--ink-muted)]">
                   Thank you for reaching out to us. Our team has received your message and will get back to you as soon as possible.
                 </p>
                 <button
                   type="button"
                   onClick={() => setStatus('idle')}
-                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
+                  className="font-mono-tech btn-invert rounded-xs px-5 py-2.5 text-xs font-semibold"
                 >
                   Send Another Message
                 </button>
@@ -133,14 +139,14 @@ export function Contact() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {status === 'error' && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                  <div className="rounded-xs border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
                     Failed to send message. Please try again later or check database configuration.
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    <label className="font-mono-tech mb-2 block text-[10px] font-semibold text-[var(--ink-muted)]">
                       Your Name *
                     </label>
                     <input
@@ -152,7 +158,7 @@ export function Contact() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    <label className="font-mono-tech mb-2 block text-[10px] font-semibold text-[var(--ink-muted)]">
                       Email Address *
                     </label>
                     <input
@@ -166,7 +172,7 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <label className="font-mono-tech mb-2 block text-[10px] font-semibold text-[var(--ink-muted)]">
                     Subject
                   </label>
                   <input
@@ -178,7 +184,7 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <label className="font-mono-tech mb-2 block text-[10px] font-semibold text-[var(--ink-muted)]">
                     Message *
                   </label>
                   <textarea
@@ -193,13 +199,13 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-500 disabled:opacity-70"
+                  className="font-mono-tech btn-invert inline-flex w-full items-center justify-center gap-2 rounded-xs px-5 py-3 text-xs font-semibold disabled:opacity-70"
                 >
                   {status === 'submitting' ? (
                     'Sending...'
                   ) : (
                     <>
-                      Send Message <Send className="h-4 w-4" />
+                      Send Message <Send className="h-3.5 w-3.5" />
                     </>
                   )}
                 </button>

@@ -87,38 +87,38 @@ export function Footer() {
   const emailHref = `mailto:${footerEmail}`;
 
   return (
-    <footer className="border-t border-slate-200 bg-white text-slate-600 dark:border-slate-800/80 dark:bg-[#090d16] dark:text-slate-400">
+    <footer className="border-t border-line bg-[var(--bg)] text-[var(--ink-muted)]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 border-b border-slate-200 pb-12 dark:border-slate-800/80 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 border-b border-line pb-12 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:pr-6">
             <div className="mb-4 flex items-center gap-2.5">
               {showLogo ? (
                 <img
                   src={logoUrl}
                   alt={siteTitle}
-                  className="h-9 w-auto object-contain"
+                  className="h-8 w-auto object-contain"
                   onError={() => setLogoLoadFailed(true)}
                 />
               ) : settingsLoading ? (
-                <div className="h-9 w-28 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+                <div className="h-8 w-24 animate-pulse rounded bg-[var(--line)]" />
               ) : (
                 <>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-                    <Building2 className="h-5 w-5" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xs bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                    <Building2 className="h-4 w-4" />
                   </div>
-                  <span className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                  <span className="font-display text-base font-extrabold uppercase tracking-tight text-[var(--ink)]">
                     {siteTitle}
                   </span>
                 </>
               )}
             </div>
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
               {footerDescription}
             </p>
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h3 className="font-mono-tech mb-4 text-[11px] font-semibold text-[var(--ink)]">
               {quickLinksTitle}
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -127,7 +127,7 @@ export function Footer() {
                   <li key={item.label}>
                     <Link
                       to={item.url}
-                      className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                      className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
                     >
                       {item.label}
                     </Link>
@@ -140,7 +140,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h3 className="font-mono-tech mb-4 text-[11px] font-semibold text-[var(--ink)]">
               {subsidiariesTitle}
             </h3>
             <ul className="space-y-2.5 text-sm">
@@ -152,7 +152,7 @@ export function Footer() {
                         href={item.website_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                        className="inline-flex items-center gap-1 text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
                       >
                         {item.name}
                         <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
@@ -160,7 +160,7 @@ export function Footer() {
                     ) : (
                       <Link
                         to="/subsidiaries"
-                        className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                        className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
                       >
                         {item.name}
                       </Link>
@@ -171,7 +171,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/subsidiaries"
-                    className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+                    className="inline-flex items-center gap-1.5 text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
                   >
                     View Subsidiaries
                   </Link>
@@ -181,23 +181,23 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h3 className="font-mono-tech mb-4 text-[11px] font-semibold text-[var(--ink)]">
               {contactTitle}
             </h3>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                 <span className="whitespace-pre-line">{footerAddress}</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-                <a href={phoneHref} className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
+                <Phone className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <a href={phoneHref} className="transition-colors hover:text-[var(--accent)]">
                   {footerPhone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-                <a href={emailHref} className="transition-colors hover:text-blue-600 dark:hover:text-blue-400">
+                <Mail className="h-4 w-4 shrink-0 text-[var(--accent)]" />
+                <a href={emailHref} className="transition-colors hover:text-[var(--accent)]">
                   {footerEmail}
                 </a>
               </li>
@@ -206,12 +206,12 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs sm:flex-row">
-          <p className="text-slate-500 dark:text-slate-500">
+          <p className="font-mono-tech text-[11px] text-[var(--ink-faint)]">
             {getSettingValue('footer_copyright', `© ${new Date().getFullYear()} Kansan Group. All rights reserved.`)}
           </p>
           <Link
             to="/admin/login"
-            className="font-medium text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+            className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
           >
             {footerAdminLabel}
           </Link>

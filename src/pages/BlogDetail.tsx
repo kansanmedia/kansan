@@ -55,7 +55,7 @@ export function BlogDetail() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-[#090d16] dark:text-slate-400">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[var(--bg)] text-sm text-[var(--ink-muted)]">
         Loading article...
       </div>
     );
@@ -63,19 +63,19 @@ export function BlogDetail() {
 
   if (error || !blog) {
     return (
-      <div className="min-h-[60vh] bg-slate-50 px-4 py-24 dark:bg-[#090d16]">
-        <div className="corporate-surface mx-auto max-w-2xl rounded-2xl p-10 text-center">
-          <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
+      <div className="min-h-[60vh] bg-[var(--bg)] px-4 py-24">
+        <div className="corporate-surface mx-auto max-w-2xl rounded-sm p-10 text-center">
+          <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Article not available
           </h1>
-          <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-3 text-sm text-[var(--ink-muted)]">
             {error || 'This article could not be loaded.'}
           </p>
           <Link
             to="/blog"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+            className="font-mono-tech btn-invert mt-8 inline-flex items-center gap-2 rounded-xs px-5 py-2.5 text-xs font-semibold"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to Blogs
           </Link>
         </div>
@@ -118,59 +118,59 @@ export function BlogDetail() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 dark:bg-[#090d16] md:py-16">
+    <div className="min-h-screen bg-[var(--bg)] py-10 md:py-16">
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Link
           to="/blog"
-          className="mb-8 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+          className="font-mono-tech btn-outline-tech mb-8 inline-flex items-center gap-2 rounded-xs px-4 py-2 text-xs font-medium"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-3.5 w-3.5" />
           Back to all articles
         </Link>
 
-        <div className="corporate-surface overflow-hidden rounded-2xl">
+        <div className="corporate-surface overflow-hidden rounded-sm">
           <div className="px-6 py-10 md:px-12 md:py-14">
             <div>
-              <div className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-400">
+              <div className="font-mono-tech inline-flex items-center rounded-xs border border-line bg-[var(--bg)] px-3 py-1 text-[10px] font-semibold text-[var(--accent)]">
                 Insight Article
               </div>
-              <h1 className="font-display mt-5 max-w-4xl text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl md:text-5xl">
+              <h1 className="font-display mt-5 max-w-4xl text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl md:text-5xl">
                 {blog.title}
               </h1>
-              <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+              <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
                 {blog.meta_description || 'Strategic thinking, execution insights, and practical business lessons from Kansan Group.'}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-400">
-                <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900">
-                  <Calendar className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--ink-muted)]">
+                <div className="font-mono-tech inline-flex items-center gap-2 rounded-xs border border-line bg-[var(--bg)] px-3.5 py-2 text-[11px]">
+                  <Calendar className="h-3.5 w-3.5 text-[var(--accent)]" />
                   {blog.created_at ? new Date(blog.created_at).toLocaleDateString() : 'Recently published'}
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900">
-                  <Clock3 className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <div className="font-mono-tech inline-flex items-center gap-2 rounded-xs border border-line bg-[var(--bg)] px-3.5 py-2 text-[11px]">
+                  <Clock3 className="h-3.5 w-3.5 text-[var(--accent)]" />
                   {readingTime} min read
                 </div>
               </div>
             </div>
 
             {blog.image && (
-              <div className="mt-8 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
+              <div className="mt-8 overflow-hidden rounded-xs border border-line">
                 <img
                   src={blog.image}
                   alt={blog.title}
                   className="h-[260px] w-full object-cover md:h-[420px]"
                   referrerPolicy="no-referrer"
                 />
-                <div className="border-t border-slate-200 bg-slate-50 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900/70 md:px-6">
+                <div className="border-t border-line bg-[var(--bg)] px-4 py-3.5 md:px-6">
                   <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <p className="font-mono-tech text-[10px] font-semibold text-[var(--ink-faint)]">
                       Share Story
                     </p>
                     <div className="no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                       {shareItems.map((item) => {
                         const Icon = item.icon;
                         const btnClass =
-                          'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400';
+                          'font-mono-tech btn-outline-tech inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xs px-3 py-1.5 text-[11px] font-medium';
 
                         if (item.href) {
                           return (
@@ -210,11 +210,11 @@ export function BlogDetail() {
             )}
 
             <div className="mt-10 flex items-center gap-4">
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+              <div className="h-px flex-1 bg-[var(--line)]" />
+              <span className="font-mono-tech text-[10px] font-semibold text-[var(--ink-faint)]">
                 Article Content
               </span>
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <div className="h-px flex-1 bg-[var(--line)]" />
             </div>
 
             <article
@@ -222,19 +222,19 @@ export function BlogDetail() {
               dangerouslySetInnerHTML={{ __html: blog.content || '<p>No content available.</p>' }}
             />
 
-            <div className="mt-12 border-t border-slate-200 pt-8 dark:border-slate-800">
+            <div className="mt-12 border-t border-line pt-8">
               <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <p className="font-mono-tech text-[10px] font-semibold text-[var(--ink-faint)]">
                     Continue The Conversation
                   </p>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                  <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
                     Need a similar digital publishing or content-led business experience?
                   </p>
                 </div>
                 <Link
                   to="/contact"
-                  className="inline-flex w-fit rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
+                  className="font-mono-tech btn-invert inline-flex w-fit rounded-xs px-5 py-2.5 text-xs font-semibold"
                 >
                   Discuss a similar project
                 </Link>
@@ -247,16 +247,16 @@ export function BlogDetail() {
           <section className="mt-14">
             <div className="mb-6 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                <p className="font-mono-tech text-[10px] font-semibold text-[var(--accent)]">
                   More Insights
                 </p>
-                <h2 className="font-display mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                <h2 className="font-display mt-1 text-2xl font-bold text-[var(--ink)]">
                   Related Articles
                 </h2>
               </div>
               <Link
                 to="/blog"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+                className="font-mono-tech btn-outline-tech inline-flex items-center gap-1.5 rounded-xs px-4 py-2 text-xs font-semibold"
               >
                 <span>View all articles</span>
                 <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
@@ -265,31 +265,31 @@ export function BlogDetail() {
 
             <div className="grid gap-6 md:grid-cols-3">
               {relatedBlogs.map((item) => (
-                <article key={item.id} className="corporate-card overflow-hidden rounded-xl">
+                <article key={item.id} className="corporate-card overflow-hidden rounded-sm">
                   {item.image ? (
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="h-44 w-full object-cover"
+                      className="h-44 w-full border-b border-line object-cover"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="h-44 w-full bg-slate-100 dark:bg-slate-900" />
+                    <div className="h-44 w-full border-b border-line bg-[var(--bg-sunken)]" />
                   )}
                   <div className="p-5">
-                    <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    <p className="font-mono-tech text-[10px] font-medium text-[var(--accent)]">
                       {item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Recent'}
                     </p>
-                    <h3 className="font-display mt-2 line-clamp-2 text-lg font-bold text-slate-900 dark:text-white">
+                    <h3 className="font-display mt-2 line-clamp-2 text-lg font-bold text-[var(--ink)]">
                       {item.title}
                     </h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-slate-400">
+                    <p className="mt-2 line-clamp-3 text-sm text-[var(--ink-muted)]">
                       {item.meta_description || 'Explore another perspective from Kansan Group.'}
                     </p>
                     <Link
                       to={`/blog/${item.slug}`}
-                      className="mt-4 inline-flex text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                      className="font-mono-tech mt-4 inline-flex text-xs font-semibold text-[var(--ink)] hover:text-[var(--accent)]"
                     >
                       Read article &rarr;
                     </Link>

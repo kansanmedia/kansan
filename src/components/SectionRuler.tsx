@@ -31,6 +31,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
   const wordmarkRef = useRef<HTMLAnchorElement>(null);
   const sectionRefs = useRef<Array<{ letters: Array<HTMLSpanElement | null>; hit: HTMLAnchorElement | null }>>([]);
   const hoveredIdxRef = useRef<number>(-1);
+  const draggingRef = useRef(false);
 
   const items = useMemo(
     () =>
@@ -41,7 +42,6 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     [sections]
   );
 
-  // Enable full animated rail on desktop viewports (>= 1024px)
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
     const update = () => setIsDesktop(mq.matches);
@@ -50,7 +50,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  // Measure proportional character widths at 100px in font-display
+  // Measure proportional character widths in font-display at 100px
   useEffect(() => {
     if (!isDesktop || items.length === 0) return;
     let cancelled = false;
@@ -97,27 +97,31 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
     };
   }, [isDesktop, items]);
 
-  // Animation loop: update needle, wordmark, and curved per-letter section flight
+  // 3-Stage ArtCraft Scroll Choreography:
+  // 1) Bottom-Right Queue -> 2) Detach onto Vertical Tick Rail (rot: -90deg, riding up with scroll) -> 3) Curved Flip into Top-Right Stack
   useEffect(() => {
     if (!isDesktop || !metrics || items.length === 0) return;
 
     const NAV_H = 56;
-    const RAIL_W = 56;
+    const EDGE_PAD = 12;
+    const RAIL_W = 58;
     const TEXT_PAD = 14;
-    const BASE_PX = 28;
-    const QUEUE_SCALE = 0.46; // ~13px
-    const STACK_SCALE = 0.46; // ~13px
-    const ACTIVE_SCALE = 0.68; // ~19px
-    const QUEUE_SLOT = 19;
-    const STACK_SLOT = 19;
-    const QUEUE_BOTTOM = 88; // clears bottom-right WhatsApp button cleanly
-    const TOP_PAD = NAV_H + 18;
-    const FLIP_ZONE = 260;
-    const STAGGER = 0.18;
-    const ARC_PX = 38;
+    const HEADING_PX = 26;
+    const RIDING_PX = 14;
+    const QUEUE_PX = 12;
+    const RIDING_SCALE = RIDING_PX / HEADING_PX;
+    const QUEUE_SCALE = QUEUE_PX / HEADING_PX;
+    const QUEUE_SLOT = 18;
+    const CURRENT_GAP = 8;
+    const QUEUE_PAD = 28;
+    const TOP_PAD = 18;
+    const THRESHOLD_PCT = 14; // vh% from top where riding word flips horizontal into top stack
+    const FLIP_ZONE = 220;
+    const DETACH_ZONE = 150;
+    const STAGGER = 0.16;
+    const ARC_PX = 28;
 
     let rafId = 0;
-    let smoothFlip: number[] = items.map(() => 0);
 
     const frame = () => {
       const vw = window.innerWidth;
@@ -127,97 +131,136 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
       const scrollY = window.scrollY;
       const pct = clamp01(scrollY / maxScroll);
 
-      // Update ruler needle + % readout
-      const railTop = NAV_H + 12;
-      const railBottom = vh - 12;
+      const railTop = NAV_H + EDGE_PAD;
+      const railBottom = vh - EDGE_PAD;
       const railSpan = Math.max(1, railBottom - railTop);
       const needleY = railTop + pct * railSpan;
 
       if (needleRef.current) {
         needleRef.current.style.transform = `translate3d(0, ${needleY.toFixed(1)}px, 0)`;
-        needleRef.current.style.opacity = pct < 0.015 ? '0.35' : '1';
+        needleRef.current.style.opacity = pct < 0.015 ? '0.25' : '1';
       }
       if (readoutRef.current) {
-        const pctNum = Math.round(pct * 100);
-        readoutRef.current.textContent = `${String(pctNum).padStart(3, '0')}%`;
+        readoutRef.current.textContent = `${String(Math.round(pct * 100)).padStart(3, '0')}%`;
       }
 
-      // Show top-right mini wordmark when scrolled past Hero
       if (wordmarkRef.current) {
-        const heroMorph = clamp01((scrollY - 140) / 220);
+        const heroMorph = clamp01((scrollY - 120) / 220);
         wordmarkRef.current.style.opacity = heroMorph.toFixed(3);
         wordmarkRef.current.style.transform = `translate3d(0, ${((1 - heroMorph) * 14).toFixed(1)}px, 0)`;
         wordmarkRef.current.style.pointerEvents = heroMorph > 0.2 ? 'auto' : 'none';
       }
 
-      // Measure section anchors & compute flipP [0..1]
-      const flipLine = NAV_H + vh * 0.22;
-      const targetFlips = items.map((item) => {
+      const L = (THRESHOLD_PCT / 100) * vh + NAV_H * 0.5;
+      const A = NAV_H + TOP_PAD + 22;
+      const queueBaseY = vh - QUEUE_PAD;
+      const railCenterX = vw - RAIL_W / 2;
+
+      // Compute anchor positions & flipP [0..1] for each section
+      const state = items.map((item) => {
+        const m = metrics[item.label];
+        const rideLen = (m?.total ?? 0) * HEADING_PX * RIDING_SCALE;
         const el = document.getElementById(item.id);
-        if (!el) return 0;
-        const top = el.getBoundingClientRect().top;
-        return clamp01((flipLine + FLIP_ZONE * 0.5 - top) / FLIP_ZONE);
+        const anchorDocY = el ? el.getBoundingClientRect().top + scrollY : docH;
+        const bottomDocY = el ? el.getBoundingClientRect().bottom + scrollY : docH;
+        const v = anchorDocY - scrollY;
+        let flipP = clamp01((L + FLIP_ZONE - v) / FLIP_ZONE);
+
+        // Ensure near-bottom sections still finish flipping before max scroll
+        if (anchorDocY - maxScroll > L) {
+          const t = Math.min(bottomDocY - vh, maxScroll - 24);
+          const span = Math.max(24, maxScroll - t);
+          flipP = Math.max(flipP, clamp01((scrollY - t) / span));
+        }
+
+        return { v, rideLen, flipP, detachP: 0, yq: queueBaseY };
       });
 
-      // Smoothly chase targetFlips for buttery transitions
-      for (let i = 0; i < items.length; i++) {
-        smoothFlip[i] += (targetFlips[i] - smoothFlip[i]) * 0.22;
-        if (Math.abs(targetFlips[i] - smoothFlip[i]) < 0.001) {
-          smoothFlip[i] = targetFlips[i];
-        }
+      // Compute bottom-up queue slots & detachP (when section approaches bottom queue, it detaches onto vertical rail)
+      let queueOffset = 0;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const st = state[i];
+        st.yq = queueBaseY - QUEUE_SLOT * queueOffset;
+        st.detachP = clamp01((st.yq + DETACH_ZONE - (st.v + st.rideLen)) / DETACH_ZONE);
+        queueOffset += 1 - st.detachP;
       }
 
-      // Determine active (most recently passed) section index
-      let activeIdx = -1;
-      for (let i = 0; i < items.length; i++) {
-        if (smoothFlip[i] >= 0.5) activeIdx = i;
-      }
-
-      const rightAnchorX = vw - RAIL_W - TEXT_PAD;
-      const bottomBaseY = vh - QUEUE_BOTTOM;
       let passedCount = 0;
-      let queuedCount = 0;
+      let partialFlipSum = 0;
+      let maxFlip = 0;
+      let maxQueueVisible = 0;
 
-      // Count how many are queued (for bottom-up stacking)
-      const totalQueued = smoothFlip.filter((f) => f < 0.5).length;
+      for (const st of state) {
+        if (st.flipP >= 1) passedCount++;
+        else if (st.flipP > 0) partialFlipSum += st.flipP;
+        if (st.flipP > maxFlip) maxFlip = st.flipP;
+        const qVis = 1 - st.detachP;
+        if (qVis > maxQueueVisible) maxQueueVisible = qVis;
+      }
 
-      // Adjust top/bottom frosted pools
-      if (topPoolRef.current) {
-        topPoolRef.current.style.opacity = activeIdx >= 0 ? '1' : '0';
-      }
-      if (bottomPoolRef.current) {
-        bottomPoolRef.current.style.opacity = totalQueued > 0 ? '1' : '0';
-      }
+      if (topPoolRef.current) topPoolRef.current.style.opacity = maxFlip.toFixed(3);
+      if (bottomPoolRef.current) bottomPoolRef.current.style.opacity = maxQueueVisible.toFixed(3);
+
+      // Pose helpers matching getartcraft.com
+      // Horizontal pose (right-aligned)
+      const poseHorizontal = (m: CharMetrics, cIdx: number, yRow: number, scale: number, alpha: number) => {
+        const charCenter = (m.cum[cIdx] + m.adv[cIdx] / 2) * HEADING_PX * scale;
+        const xFromRight = RAIL_W + TEXT_PAD + (m.total * HEADING_PX * scale - charCenter);
+        return { x: vw - xFromRight, y: yRow, rot: 0, scale, alpha };
+      };
+
+      // Vertical rail-riding pose (rot: -90deg, stuck along the right tick rail)
+      const poseVerticalRail = (m: CharMetrics, cIdx: number, yTop: number, alpha: number) => {
+        const yChar = yTop + (m.total - m.cum[cIdx] - m.adv[cIdx] / 2) * HEADING_PX * RIDING_SCALE;
+        return { x: railCenterX, y: yChar, rot: -90, scale: RIDING_SCALE, alpha };
+      };
 
       items.forEach((item, idx) => {
         const m = metrics[item.label];
         const refs = sectionRefs.current[idx];
         if (!m || !refs) return;
 
-        const fp = smoothFlip[idx];
-        const isPassed = fp >= 0.5;
-        const isActive = idx === activeIdx;
+        const { v, rideLen, flipP, detachP, yq } = state[idx];
+        const len = m.adv.length;
         const isHovered = hoveredIdxRef.current === idx;
 
-        // Compute queue slot (bottom-right) and stack slot (top-right)
-        // Queue: upcoming items sit neatly stacked above bottomBaseY
-        const qIndex = items.slice(idx + 1).filter((_, j) => smoothFlip[idx + 1 + j] < 0.5).length;
-        const qY = bottomBaseY - qIndex * QUEUE_SLOT;
+        let progress = 1;
+        let reverseOrder = false;
+        let startPose: (c: number) => { x: number; y: number; rot: number; scale: number; alpha: number };
+        let endPose: (c: number) => { x: number; y: number; rot: number; scale: number; alpha: number };
 
-        // Stack: passed items sit below TOP_PAD + 24px (under wordmark)
-        const sIndex = passedCount;
-        if (isPassed) passedCount++;
-        else queuedCount++;
+        if (flipP > 0) {
+          // Stage 3: Flip from vertical rail (Z) -> horizontal top-right stack (B)
+          progress = flipP;
+          reverseOrder = true;
+          startPose = (c) => poseVerticalRail(m, c, v, 0.52);
 
-        const sY = TOP_PAD + 26 + sIndex * STACK_SLOT + (isActive ? 4 : 0);
+          if (flipP >= 1) {
+            const isActiveTop = idx === passedCount - 1;
+            const collapse = isActiveTop ? partialFlipSum : 1;
+            const yStack = A + idx * QUEUE_SLOT + CURRENT_GAP * (1 - collapse);
+            const sStack = 1 - (1 - QUEUE_SCALE) * collapse;
+            const aStack = 1 - (1 - 0.38) * collapse;
+            endPose = (c) => poseHorizontal(m, c, yStack, sStack, aStack);
+          } else {
+            const yStack = A + idx * QUEUE_SLOT + CURRENT_GAP;
+            endPose = (c) => poseHorizontal(m, c, yStack, 1, 1);
+          }
+        } else if (detachP < 1) {
+          // Stage 1 -> 2: Detach from bottom-right horizontal queue (B) onto vertical rail (Z)
+          progress = detachP;
+          reverseOrder = true;
+          const railY = yq - rideLen;
+          startPose = (c) => poseHorizontal(m, c, yq, QUEUE_SCALE, 0.42);
+          endPose = (c) => poseVerticalRail(m, c, railY, 0.52);
+        } else {
+          // Stage 2: Riding cleanly along the vertical tick rail!
+          progress = 1;
+          startPose = (c) => poseVerticalRail(m, c, v, 0.55);
+          endPose = startPose;
+        }
 
-        const startScale = QUEUE_SCALE;
-        const endScale = isActive ? ACTIVE_SCALE : STACK_SCALE;
-
-        const startAlpha = isHovered ? 0.95 : 0.42;
-        const endAlpha = isActive ? 1 : isHovered ? 0.95 : 0.38;
-
-        const len = item.label.length;
+        const totalSpan = 1 + (len - 1) * STAGGER;
         let minX = Infinity;
         let maxX = -Infinity;
         let minY = Infinity;
@@ -227,56 +270,49 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
           const span = refs.letters[c];
           if (!span) continue;
 
-          const charFrac = len > 1 ? c / (len - 1) : 0;
-          const localRaw = clamp01((fp - charFrac * STAGGER) / Math.max(0.05, 1 - STAGGER));
-          const d = easeInOutCubic(localRaw);
+          const orderIdx = reverseOrder ? len - 1 - c : c;
+          const raw = clamp01(progress * totalSpan - orderIdx * STAGGER);
+          const d = easeInOutCubic(raw);
 
-          const charCenterOffset = m.cum[c] + m.adv[c] / 2 - m.total;
+          const h = startPose(c);
+          const n = endPose(c);
 
-          // Right-aligned start (bottom queue) & end (top stack)
-          const x0 = rightAnchorX + charCenterOffset * BASE_PX * startScale;
-          const y0 = qY;
-
-          const x1 = rightAnchorX + charCenterOffset * BASE_PX * endScale;
-          const y1 = sY;
-
-          // Quadratic Bezier inward arc (bows left toward the page mid-flight)
-          const ctrlX = (x0 + x1) / 2 - ARC_PX * Math.sin(Math.PI * d) - 24;
-          const ctrlY = (y0 + y1) / 2;
+          // Quadratic Bezier inward arc bowing left (-1) toward page
+          const ctrlX = (h.x + n.x) / 2 - ARC_PX;
+          const ctrlY = (h.y + n.y) / 2;
 
           const inv = 1 - d;
-          const x = inv * inv * x0 + 2 * inv * d * ctrlX + d * d * x1;
-          const y = inv * inv * y0 + 2 * inv * d * ctrlY + d * d * y1;
-
-          const rot = -14 * Math.sin(Math.PI * d);
-          const scale = startScale + (endScale - startScale) * d;
-          const alpha = startAlpha + (endAlpha - startAlpha) * d;
+          const x = inv * inv * h.x + 2 * inv * d * ctrlX + d * d * n.x;
+          const y = inv * inv * h.y + 2 * inv * d * ctrlY + d * d * n.y;
+          const rot = h.rot + (n.rot - h.rot) * d;
+          const scale = h.scale + (n.scale - h.scale) * d;
+          const baseAlpha = h.alpha + (n.alpha - h.alpha) * d;
+          const alpha = isHovered ? Math.max(baseAlpha, 0.95) : baseAlpha;
 
           span.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
           span.style.opacity = '1';
 
-          const midFlight = Math.sin(Math.PI * d);
-          if (midFlight > 0.15) {
-            span.style.color = `color-mix(in srgb, var(--accent) ${(midFlight * 85).toFixed(0)}%, var(--ink))`;
-          } else {
-            span.style.color =
-              alpha >= 0.95
-                ? 'var(--ink)'
-                : `color-mix(in srgb, var(--ink) ${(alpha * 100).toFixed(0)}%, var(--bg))`;
-          }
+          span.style.color = isHovered
+            ? 'var(--accent)'
+            : alpha >= 0.95
+              ? 'var(--ink)'
+              : `color-mix(in srgb, var(--ink) ${(alpha * 100).toFixed(0)}%, var(--bg))`;
 
-          const halfW = (m.adv[c] * BASE_PX * scale) / 2 + 2;
-          const halfH = (BASE_PX * scale) / 2 + 2;
-          if (x - halfW < minX) minX = x - halfW;
-          if (x + halfW > maxX) maxX = x + halfW;
-          if (y - halfH < minY) minY = y - halfH;
-          if (y + halfH > maxY) maxY = y + halfH;
+          const halfW = (m.adv[c] * HEADING_PX * scale) / 2 + 2;
+          const halfH = (HEADING_PX * scale) / 2 + 2;
+          const isVertical = Math.abs(rot) > 45;
+          const rx = isVertical ? halfH : halfW;
+          const ry = isVertical ? halfW : halfH;
+          if (x - rx < minX) minX = x - rx;
+          if (x + rx > maxX) maxX = x + rx;
+          if (y - ry < minY) minY = y - ry;
+          if (y + ry > maxY) maxY = y + ry;
         }
 
         if (refs.hit && Number.isFinite(minX)) {
-          refs.hit.style.left = `${(minX - 6).toFixed(1)}px`;
+          refs.hit.style.left = `${(minX - 4).toFixed(1)}px`;
           refs.hit.style.top = `${(minY - 4).toFixed(1)}px`;
-          refs.hit.style.width = `${(maxX - minX + 12).toFixed(1)}px`;
+          refs.hit.style.width = `${(maxX - minX + 8).toFixed(1)}px`;
           refs.hit.style.height = `${(maxY - minY + 8).toFixed(1)}px`;
         }
       });
@@ -290,13 +326,15 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
 
   if (!isDesktop || items.length === 0) return null;
 
-  const majorTicks = Array.from({ length: 21 }, (_, i) => i * 5); // 0, 5, 10 ... 100
+  const ticks = Array.from({ length: 101 }, (_, i) => i); // minor every 1%, major every 5%
 
-  const handleRulerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = clamp01((e.clientY - rect.top) / Math.max(1, rect.height));
+  const scrubToClientY = (clientY: number) => {
+    const el = railRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = clamp01((clientY - rect.top) / Math.max(1, rect.height));
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({ top: ratio * maxScroll, behavior: 'smooth' });
+    window.scrollTo({ top: ratio * maxScroll, behavior: draggingRef.current ? 'auto' : 'smooth' });
   };
 
   const scrollToSection = (id: string) => {
@@ -308,26 +346,47 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
 
   return (
     <>
-      {/* Right-Edge Technical Tick Ruler */}
+      {/* Right-Edge Technical Tick Ruler (replaces native browser scrollbar) */}
       <div
         ref={railRef}
-        onClick={handleRulerClick}
-        title="Click to jump to page position"
-        className="fixed right-0 top-[68px] bottom-3 z-30 w-14 cursor-pointer select-none"
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scrubToClientY(e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (draggingRef.current) scrubToClientY(e.clientY);
+        }}
+        onPointerUp={() => {
+          draggingRef.current = false;
+        }}
+        title="Click or drag to scroll"
+        className="fixed right-0 top-[68px] bottom-3 z-30 w-14 cursor-ns-resize select-none"
       >
         <div className="relative h-full w-full">
-          {majorTicks.map((tick) => (
-            <div
-              key={tick}
-              className="absolute right-0 flex items-center gap-1.5"
-              style={{ top: `${tick}%`, transform: 'translateY(-50%)' }}
-            >
-              <span className="font-mono-tech text-[9px] text-[var(--ink-faint)]">
-                {tick}
-              </span>
-              <span className="h-px w-3.5 bg-[var(--line-strong)]" />
-            </div>
-          ))}
+          {ticks.map((t) => {
+            const isMajor = t % 5 === 0;
+            return (
+              <div
+                key={t}
+                className="absolute right-0 flex items-center gap-1.5"
+                style={{ top: `${t}%`, transform: 'translateY(-50%)' }}
+              >
+                {isMajor && (
+                  <span className="font-mono-tech text-[9px] text-[var(--ink-faint)]">
+                    {t}
+                  </span>
+                )}
+                <span
+                  className={
+                    isMajor
+                      ? 'h-px w-4 bg-[var(--line-strong)]'
+                      : 'h-px w-2 bg-[var(--line)]'
+                  }
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -335,7 +394,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
       <div
         ref={needleRef}
         className="pointer-events-none fixed right-0 top-0 z-30 flex items-center gap-1.5 transition-opacity duration-200"
-        style={{ opacity: 0.35 }}
+        style={{ opacity: 0.25 }}
       >
         <span
           ref={readoutRef}
@@ -343,7 +402,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
         >
           000%
         </span>
-        <span className="h-[2px] w-6 bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
+        <span className="h-[2px] w-7 bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
       </div>
 
       {/* Top-Right Mini Wordmark when scrolled past Hero */}
@@ -354,13 +413,13 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
           e.preventDefault();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className="font-display fixed right-[70px] top-[68px] z-40 text-xs font-extrabold tracking-tight text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+        className="font-display fixed right-[72px] top-[68px] z-40 text-xs font-extrabold tracking-tight text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
         style={{ opacity: 0, pointerEvents: 'none' }}
       >
         KANSAN GROUP
       </a>
 
-      {/* Soft Radial Frosted Backdrop Pools for Top Stack & Bottom Queue */}
+      {/* Soft Radial Frosted Backdrop Pools */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[38]">
         <div
           ref={topPoolRef}
@@ -392,7 +451,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
         />
       </div>
 
-      {/* Character-by-Character Curved-Flight Section Labels */}
+      {/* Character-by-Character 3-Stage Section Labels */}
       <div className="pointer-events-none fixed inset-0 z-40">
         {items.map((item, idx) => {
           if (!sectionRefs.current[idx]) {
@@ -429,7 +488,7 @@ export function SectionRuler({ sections }: { sections: SectionItem[] }) {
                   aria-hidden="true"
                   className="font-display pointer-events-none fixed left-0 top-0 whitespace-pre font-bold leading-none"
                   style={{
-                    fontSize: '28px',
+                    fontSize: '26px',
                     opacity: 0,
                     willChange: 'transform, opacity',
                     textShadow: '0 0 4px var(--bg), 0 0 10px var(--bg)',

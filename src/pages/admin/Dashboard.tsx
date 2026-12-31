@@ -43,7 +43,7 @@ export function Dashboard() {
   return (
     <div className="space-y-8">
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+        <div className="rounded-sm border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
           {error === 'Database not configured'
             ? 'Database is not configured. Please set valid MySQL credentials in your environment settings.'
             : error}
@@ -55,25 +55,25 @@ export function Dashboard() {
           <Link
             key={stat.name}
             to={stat.path}
-            className="corporate-card flex items-center justify-between rounded-xl p-6"
+            className="corporate-card flex items-center justify-between rounded-sm p-6"
           >
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="font-mono-tech text-[10px] font-semibold text-[var(--ink-faint)]">
                 {stat.name}
               </p>
-              <p className="font-display mt-2 text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="font-display mt-2 text-3xl font-extrabold text-[var(--ink)]">
                 {stat.value}
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400">
-              <stat.icon className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xs border border-line bg-[var(--bg)] text-[var(--accent)]">
+              <stat.icon className="h-4 w-4" />
             </div>
           </Link>
         ))}
       </div>
 
-      <div className="corporate-surface rounded-xl p-6">
-        <h3 className="font-display mb-4 text-base font-bold text-slate-900 dark:text-white">
+      <div className="corporate-surface rounded-sm p-6">
+        <h3 className="font-mono-tech mb-4 text-[11px] font-semibold text-[var(--ink)]">
           Quick Actions
         </h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -81,10 +81,10 @@ export function Dashboard() {
             <Link
               key={action.path}
               to={action.path}
-              className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:bg-white hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:text-blue-400"
+              className="font-mono-tech btn-outline-tech flex items-center justify-between rounded-xs px-4 py-3 text-xs font-medium"
             >
               <span>{action.label}</span>
-              <ArrowRight className="h-4 w-4 opacity-60" />
+              <ArrowRight className="h-3.5 w-3.5 opacity-60" />
             </Link>
           ))}
         </div>
