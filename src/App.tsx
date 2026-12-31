@@ -10,6 +10,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdSenseSetup } from './components/AdSenseSetup';
 import { StarfallBackdrop } from './components/StarfallBackdrop';
 import { SectionRuler } from './components/SectionRuler';
+import { SEOHead } from './components/SEOHead';
 
 // Public Pages
 import { Home } from './pages/Home';
@@ -46,6 +47,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      <SEOHead />
       <StarfallBackdrop />
       <Navbar />
       <motion.main

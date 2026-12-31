@@ -214,12 +214,32 @@ export function Footer() {
           <p className="font-mono-tech text-[11px] text-[var(--ink-faint)]">
             {getSettingValue('footer_copyright', `© ${new Date().getFullYear()} Kansan Group. All rights reserved.`)}
           </p>
-          <Link
-            to="/admin/login"
-            className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
-          >
-            {footerAdminLabel}
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              to="/privacy-policy"
+              className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              to="/terms-and-conditions"
+              className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              Terms
+            </Link>
+            <Link
+              to="/disclaimer"
+              className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              Disclaimer
+            </Link>
+            <Link
+              to="/admin/login"
+              className="font-mono-tech text-[11px] font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--accent)]"
+            >
+              {footerAdminLabel}
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

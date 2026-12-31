@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, Clock3, Copy, Facebook, Linkedin, Twitter } from '
 import { fetchJson } from '../lib/api';
 import type { Blog } from '../types/admin';
 import { WhatsAppIcon } from '../components/WhatsAppButton';
+import { SEOHead } from '../components/SEOHead';
 
 function stripHtml(html: string) {
   return html
@@ -117,8 +118,50 @@ export function BlogDetail() {
     },
   ];
 
+  const articleJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: blog.title,
+      description: blog.meta_description || stripHtml(blog.content || '').slice(0, 160),
+      image: blog.image || undefined,
+      datePublished: blog.created_at || undefined,
+      dateModified: blog.created_at || undefined,
+      author: {
+        '@type': 'Organization',
+        name: 'Kansan Group',
+        url: 'https://kansan.in',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Kansan Group',
+        url: 'https://kansan.in',
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `https://kansan.in/blog/${blog.slug}`,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kansan.in' },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://kansan.in/blog' },
+        { '@type': 'ListItem', position: 3, name: blog.title, item: `https://kansan.in/blog/${blog.slug}` },
+      ],
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[var(--bg)] py-10 md:py-16">
+      <SEOHead
+        title={blog.meta_title || `${blog.title} | Kansan Group`}
+        description={blog.meta_description || stripHtml(blog.content || '').slice(0, 160)}
+        image={blog.image || undefined}
+        type="article"
+        jsonLd={articleJsonLd}
+      />
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Link
           to="/blog"

@@ -3,7 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import dotenv from 'dotenv';
 import apiRoutes from './src/server/api';
-import { withDb } from './src/server/db';
+import { getDb, withDb } from './src/server/db';
 
 dotenv.config();
 
@@ -14,6 +14,86 @@ async function startServer() {
   app.use(cors());
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+  // Serve robots.txt
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(
+      [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /admin',
+        'Disallow: /admin/*',
+        'Disallow: /api/admin/*',
+        '',
+        'Sitemap: https://kansan.in/sitemap.xml',
+      ].join('\n')
+    );
+  });
+
+  // Serve dynamic sitemap.xml
+  app.get('/sitemap.xml', async (req, res) => {
+    const baseUrl = 'https://kansan.in';
+    const staticPaths = [
+      '/',
+      '/about',
+      '/services',
+      '/portfolio',
+      '/clients',
+      '/subsidiaries',
+      '/blog',
+      '/career',
+      '/contact',
+    ];
+
+    const escapeXml = (str: string) =>
+      str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const urls: Array<{ loc: string; lastmod?: string; priority: string }> = staticPaths.map((p) => ({
+      loc: `${baseUrl}${p === '/' ? '' : p}`,
+      priority: p === '/' ? '1.0' : '0.8',
+    }));
+
+    try {
+      const db = getDb();
+      const [blogRows]: any = await db.execute('SELECT slug, created_at FROM blogs ORDER BY created_at DESC');
+      if (Array.isArray(blogRows)) {
+        for (const b of blogRows) {
+          if (!b.slug) continue;
+          urls.push({
+            loc: `${baseUrl}/blog/${encodeURIComponent(String(b.slug))}`,
+            lastmod: b.created_at ? new Date(b.created_at).toISOString().split('T')[0] : undefined,
+            priority: '0.7',
+          });
+        }
+      }
+
+      const [pageRows]: any = await db.execute('SELECT slug, updated_at FROM pages');
+      if (Array.isArray(pageRows)) {
+        for (const p of pageRows) {
+          if (!p.slug) continue;
+          urls.push({
+            loc: `${baseUrl}/${encodeURIComponent(String(p.slug))}`,
+            lastmod: p.updated_at ? new Date(p.updated_at).toISOString().split('T')[0] : undefined,
+            priority: '0.6',
+          });
+        }
+      }
+    } catch {
+      // Fallback to static URLs if DB is temporarily unreachable
+    }
+
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url>\n    <loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n    <priority>${u.priority}</priority>\n  </url>`
+      ),
+      '</urlset>',
+    ].join('\n');
+
+    res.type('application/xml').send(xml);
+  });
 
   // Serve ads.txt dynamically from site_settings
   app.get('/ads.txt', async (req, res) => {
